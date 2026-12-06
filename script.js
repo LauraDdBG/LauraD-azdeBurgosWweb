@@ -71,32 +71,6 @@ let pendingFrame = false;
 let observers = [];
 let animationVersion = 0;
 
-function table(headers, rows, className) {
-  const wrap = element('div', null, className ? 'table-wrap ' + className : 'table-wrap');
-  const grid = element('table');
-  const header = grid.createTHead().insertRow();
-  for (const label of headers) {
-    const cell = element('th', label);
-    cell.scope = 'col';
-    header.append(cell);
-  }
-  const body = grid.createTBody();
-  for (const [label, ...values] of rows) {
-    const row = body.insertRow();
-    const cell = element('th', label);
-    cell.scope = 'row';
-    row.append(cell);
-    for (const value of values) {
-      const data = element('td');
-      if (value instanceof Node) data.append(value);
-      else data.textContent = value;
-      row.append(data);
-    }
-  }
-  wrap.append(grid);
-  return wrap;
-}
-
 function legendItem(name, color) {
   const item = element('span', name);
   const dot = element('i', null, 'swatch');
@@ -262,7 +236,7 @@ function animateWhenVisible(target, draw) {
 
 const glassDuration = 3250;
 
-function glass(label, share) {
+function glass(label, share, breakdown) {
   const card = element('div', null, 'glass-card');
   const scene = element('div', null, 'glass-scene');
   scene.setAttribute('aria-hidden', 'true');
@@ -270,17 +244,27 @@ function glass(label, share) {
   const letters = element('div', null, 'glass-letters');
   const alphabet = 'abcdefghijklmnñopqrstuvwxyz';
   const random = (min, max) => min + Math.random() * (max - min);
-  const count = share ? Math.ceil(8 + share * 1.15) : 0;
+  const count = share ? Math.ceil(6 + share * .81) : 0;
+  const questionCount = breakdown ? Math.round(count * breakdown.share / 100) : 0;
+  const columns = 5;
+  const rows = Math.ceil(count / columns);
   const particles = [];
   for (let index = 0; index < count; index++) {
     const glyph = alphabet[Math.floor(random(0, alphabet.length))];
     const resting = element('span', glyph, 'settled-letter');
     const falling = element('span', glyph, 'falling');
     const density = index / Math.max(1, count - 1);
-    const landingX = random(8, 92);
-    const landingY = Math.min(95, 4 + density * 82 + random(0, 9));
+    const column = (index * 3 + Math.floor(index / columns) * 2) % columns;
+    const landingX = (column + .5) * 100 / columns + random(-5, 5);
+    const landingY = Math.min(95, (Math.floor(index / columns) + .55) / rows * 100 + random(-2, 2));
+    const isQuestion = Math.round((index + 1) * questionCount / count) > Math.round(index * questionCount / count);
+    if (breakdown) {
+      const color = isQuestion ? breakdown.color : '#819873';
+      resting.style.setProperty('--letter-color', color);
+      falling.style.setProperty('--letter-color', color);
+    }
     const turn = random(-185, 185);
-    const scale = random(.76, 1.18);
+    const scale = random(.90, 1.12);
     resting.style.left = landingX + '%';
     resting.style.bottom = landingY + '%';
     resting.style.transform = 'translate(-50%, 50%) rotate(' + turn + 'deg) scale(' + scale + ')';
@@ -298,13 +282,30 @@ function glass(label, share) {
   scene.prepend(vessel);
   const value = element('strong', share == null ? 'Sin datos' : '0 %');
   value.setAttribute('aria-label', share == null ? 'Sin datos' : percent(share));
-  card.append(scene, element('span', label), value);
+  card.append(scene, element('span', label, 'glass-label'));
+  let textValue, questionValue;
+  if (breakdown) {
+    const key = element('div', null, 'glass-breakdown');
+    textValue = legendItem('', '#819873');
+    questionValue = legendItem('', breakdown.color);
+    textValue.append(element('span'));
+    questionValue.append(element('span'));
+    key.append(textValue, questionValue);
+    card.append(key);
+  } else {
+    card.append(value);
+  }
   return {card, draw(elapsed) {
     if (share == null) return;
     const progress = Math.min(1, Math.max(0, (elapsed - 300) / (glassDuration - 300)));
     const fill = progress * share;
     letters.style.height = fill + '%';
-    value.textContent = percent(fill);
+    if (breakdown) {
+      textValue.lastElementChild.textContent = 'Texto ' + percent(progress * (100 - breakdown.share));
+      questionValue.lastElementChild.textContent = 'Pregunta ' + percent(progress * breakdown.share);
+    } else {
+      value.textContent = percent(fill);
+    }
     for (const particle of particles) {
       const {falling, resting, arrival, flight, landingX, landingY, startX, turn, spin, scale} = particle;
       const phase = (elapsed - arrival + flight) / flight;
@@ -321,12 +322,19 @@ function glass(label, share) {
   }};
 }
 
-function typesStory(profile) {
+const comparisonColors = ['#264c3d', '#426b5b', '#697336', '#59682b', '#34605c'];
+
+function typesStory(profile, compare = false) {
   const block = section('Tipo de mensajes', typeNote);
-  const charts = element('div', null, 'glasses');
+  const charts = element('div', null, compare ? 'glasses glasses-compare' : 'glasses');
   const questionShare = profile.questionShare;
   const textShare = questionShare == null ? null : 100 - questionShare;
-  const displays = [glass('Texto', textShare), glass('Pregunta', questionShare)];
+  const displays = compare
+    ? scopes.map((area, index) => glass(area.name, 100, {
+      share: profiles.get(area.name).questionShare,
+      color: comparisonColors[index],
+    }))
+    : [glass('Texto', textShare), glass('Pregunta', questionShare)];
   charts.append(...displays.map(display => display.card));
   block.append(charts);
   animateWhenVisible(charts, elapsed => {
@@ -336,17 +344,11 @@ function typesStory(profile) {
   return block;
 }
 
-function delayStory(profile) {
+function delayStory(profile, compare = false) {
   const block = section('Cuánto tardo en responder', delayNote);
-  const scroll = element('div', null, 'track-scroll');
   const track = element('div', null, 'track');
-  const walker = element('div', null, 'walker');
-  walker.style.left = '2.083%';
-  walker.append(...Array.from({length: 5}, () => element('i')));
   const axis = element('div', null, 'track-axis');
   axis.append(...hours.map(hour => element('span', two(hour))));
-  const readout = element('p', 'La media por hora aparece a medida que avanza la figura.', 'response-summary');
-  walker.setAttribute('aria-hidden', 'true');
   axis.setAttribute('aria-hidden', 'true');
   const slider = element('input', null, 'hour-scrubber');
   slider.type = 'range';
@@ -354,41 +356,105 @@ function delayStory(profile) {
   slider.max = '23';
   slider.value = '23';
   slider.hidden = true;
-  slider.setAttribute('aria-label', 'Consultar la media de respuesta por hora');
+  slider.setAttribute('aria-label', compare ? 'Comparar las respuestas a una misma hora' : 'Consultar la media de respuesta por hora');
   slider.setAttribute('aria-describedby', 'hour-response-readout');
-  readout.id = 'hour-response-readout';
+  const summary = element('p', compare
+    ? 'Cada caminante recorre el día. El orden de llegada refleja la media total de cada ámbito.'
+    : 'La media por hora aparece a medida que avanza la figura.', 'response-summary');
+  summary.id = 'hour-response-readout';
+  const instruction = element('p', compare
+    ? 'Arrastra cualquiera de las figuras o usa las flechas del teclado para consultar la misma hora en todos los ámbitos.'
+    : 'Arrastra la figura o usa las flechas del teclado para consultar una hora.', 'scrubber-instruction');
+  instruction.hidden = true;
+
+  const entries = compare
+    ? scopes.map((area, index) => ({name: area.name, color: comparisonColors[index], profile: profiles.get(area.name)}))
+    : [{profile}];
+  const ranked = [...entries].filter(entry => entry.profile.average != null)
+    .sort((a, b) => a.profile.average - b.profile.average);
+  const min = Math.log1p(ranked[0]?.profile.average ?? 0);
+  const max = Math.log1p(ranked.at(-1)?.profile.average ?? 0);
+  const lanes = entries.map(entry => {
+    const row = element('div', null, 'race-row');
+    const walker = element('div', null, 'walker');
+    walker.setAttribute('aria-hidden', 'true');
+    walker.style.left = '2.0833%';
+    if (entry.color) walker.style.setProperty('--walker-color', entry.color);
+    const figure = element('div', null, 'walker-body');
+    for (const part of ['head', 'torso', 'leg-back', 'leg-front', 'arm-back', 'arm-front']) {
+      figure.append(element('i', null, 'walker-' + part));
+    }
+    walker.append(figure);
+    const readout = element('span');
+    const bounds = [0];
+    for (const value of entry.profile.delays) {
+      bounds.push(bounds.at(-1) + (value == null ? 180 : 240 + Math.min(1, Math.log1p(value) / 8) * 690));
+    }
+    if (compare && max > min && entry.profile.average != null) {
+      const finish = 4500 + 7500 * (Math.log1p(entry.profile.average) - min) / (max - min);
+      const scale = finish / bounds.at(-1);
+      bounds.forEach((value, index) => { bounds[index] = value * scale; });
+    }
+    if (compare) {
+      const label = element('div', null, 'race-label');
+      label.append(legendItem(entry.name, entry.color), readout);
+      row.append(label);
+    } else {
+      readout.className = 'response-summary';
+      readout.hidden = true;
+    }
+    const lane = element('div', null, 'race-lane');
+    lane.append(walker);
+    row.append(lane);
+    track.append(row);
+    return {...entry, walker, readout, bounds, previousHour: -1, finished: false};
+  });
+  track.append(axis, slider);
+  block.append(track, summary);
+  if (!compare) block.append(lanes[0].readout);
+  block.append(instruction);
+
   slider.addEventListener('input', () => {
     const hour = Number(slider.value);
-    walker.style.left = (hour + .5) / 24 * 100 + '%';
-    const result = hourLabel(hour) + ' · ' + duration(profile.delays[hour]);
-    slider.setAttribute('aria-valuetext', result);
-    readout.textContent = result;
+    slider.setAttribute('aria-valuetext', hourLabel(hour));
+    for (const lane of lanes) {
+      lane.walker.style.left = (hour + .5) / 24 * 100 + '%';
+      lane.readout.hidden = false;
+      lane.readout.textContent = hourLabel(hour) + ' · ' + duration(lane.profile.delays[hour]);
+    }
   });
-  const instruction = element('p', 'Arrastra la figura o usa las flechas del teclado para consultar una hora.', 'scrubber-instruction');
-  instruction.hidden = true;
-  track.append(walker, axis, slider);
-  scroll.append(track);
-  block.append(scroll, readout, instruction);
-  const bounds = [0];
-  for (const value of profile.delays) {
-    const step = value == null ? 180 : 240 + Math.min(1, Math.log1p(value) / 8) * 690;
-    bounds.push(bounds.at(-1) + step);
-  }
-  let previousHour = -1;
-  animateWhenVisible(scroll, elapsed => {
-    const end = elapsed >= bounds.at(-1);
-    const hour = end ? 23 : bounds.findIndex(time => time > elapsed) - 1;
-    const portion = end ? 0 : (elapsed - bounds[hour]) / (bounds[hour + 1] - bounds[hour]);
-    walker.style.left = (hour + .5 + (hour === 23 ? 0 : portion)) / 24 * 100 + '%';
-    if (end) {
-      readout.textContent = 'Media total · ' + duration(profile.average) + ' · ' + fmt.format(sum(profile.delayCounts)) + ' respuestas';
-      slider.setAttribute('aria-valuetext', hourLabel(23) + ' · ' + duration(profile.delays[23]));
+
+  animateWhenVisible(track, elapsed => {
+    for (const lane of lanes) {
+      if (lane.finished) continue;
+      const {walker, bounds, readout} = lane;
+      readout.hidden = false;
+      const end = elapsed >= bounds.at(-1);
+      const hour = end ? 23 : bounds.findIndex(time => time > elapsed) - 1;
+      const portion = end ? 0 : (elapsed - bounds[hour]) / (bounds[hour + 1] - bounds[hour]);
+      const position = end ? 23.5 : hour < 22 ? hour + .5 + portion : 22.5 + (hour - 22 + portion) * .5;
+      walker.style.left = position / 24 * 100 + '%';
+      walker.classList.toggle('is-walking', !end);
+      if (end) {
+        const rank = ranked.findIndex(entry => entry.profile.average === lane.profile.average) + 1;
+        readout.textContent = (compare && rank ? rank + '.º · ' : 'Media total · ') + duration(lane.profile.average);
+        lane.finished = true;
+      } else if (hour !== lane.previousHour) {
+        readout.textContent = hourLabel(hour) + ' · ' + duration(lane.profile.delays[hour]);
+      }
+      lane.previousHour = hour;
+    }
+    const finished = lanes.every(lane => lane.finished);
+    if (finished) {
+      slider.setAttribute('aria-valuetext', hourLabel(23));
       slider.hidden = false;
       instruction.hidden = false;
+      summary.textContent = compare && ranked.length
+        ? 'Llega primero ' + ranked[0].name + ' (' + duration(ranked[0].profile.average) + '). La media conjunta es de ' + duration(profile.average) + '.'
+        : 'Media total · ' + duration(profile.average) + ' · ' + fmt.format(sum(profile.delayCounts)) + ' respuestas';
+      if (!compare) lanes[0].readout.hidden = true;
     }
-    else if (hour !== previousHour) readout.textContent = hourLabel(hour) + ' · ' + duration(profile.delays[hour]);
-    previousHour = hour;
-    return end;
+    return finished;
   });
   return block;
 }
@@ -445,25 +511,6 @@ function weekStory(profile, name) {
   return block;
 }
 
-function compareTable(headers, getValues) {
-  const comparison = table(['Ámbito', ...headers], scopes.map(area =>
-    [area.name, ...getValues(profiles.get(area.name), area)]), 'comparison');
-  [...comparison.querySelectorAll('tbody tr')].forEach((row, index) => {
-    row.style.setProperty('--swatch', scopes[index].color);
-  });
-  return comparison;
-}
-
-function meter(share, color) {
-  const track = element('span', null, 'comparison-meter');
-  const bar = element('span');
-  bar.style.setProperty('--share', share + '%');
-  bar.style.setProperty('--swatch', color);
-  track.setAttribute('aria-hidden', 'true');
-  track.append(bar);
-  return track;
-}
-
 function conclusion(label) {
   return element('p', label, 'conclusion');
 }
@@ -476,22 +523,13 @@ function bestArea(score, ascending = false) {
 function compareStories() {
   const words = wordsStory(overall, true);
 
-  const types = section('Tipo de mensajes', typeNote);
+  const types = typesStory(overall, true);
   const questionArea = bestArea(profile => profile.questionShare);
   const questionShare = profiles.get(questionArea.name).questionShare;
-  types.append(compareTable(['Texto', 'Pregunta', 'Proporción de preguntas'], (profile, area) => [
-    percent(100 - profile.questionShare), percent(profile.questionShare), meter(profile.questionShare, area.color),
-  ]), conclusion('Las preguntas son más frecuentes en ' + questionArea.name.toLowerCase() +
+  types.append(conclusion('Las preguntas son más frecuentes en ' + questionArea.name.toLowerCase() +
     ' (' + percent(questionShare) + '). En conjunto, el ' + percent(overall.questionShare) + ' de los mensajes comparados son preguntas.'));
 
-  const delays = section('Cuánto tardo en responder', delayNote);
-  const fastest = bestArea(profile => profile.average, true);
-  const slowest = bestArea(profile => profile.average);
-  const maxDelay = profiles.get(slowest.name).average;
-  delays.append(compareTable(['Media', 'Respuestas', 'Tiempo relativo'], (profile, area) => [
-    duration(profile.average), fmt.format(sum(profile.delayCounts)), meter(profile.average / maxDelay * 100, area.color),
-  ]), conclusion('Respondo más rápido en ' + fastest.name.toLowerCase() + ' (' + duration(profiles.get(fastest.name).average) +
-    ') y más despacio en ' + slowest.name.toLowerCase() + ' (' + duration(maxDelay) + '). La media conjunta es de ' + duration(overall.average) + '.'));
+  const delays = delayStory(overall, true);
 
   const week = section('Cómo cambia mi semana', weekNote);
   week.append(heatLegend());

@@ -114,8 +114,7 @@ function initClock() {
     ' de mis mensajes. Mi hora más activa empieza a las ' + hourLabel(peak) + ', con ' + fmt.format(count) +
     ' mensajes. En esa hora, ' + busiest.name.toLowerCase() + ' aporta el mayor volumen.';
   get('clock-note').textContent = 'Cada sector representa una hora. El área de cada tramo de color indica cuántos mensajes propios envié en ese ámbito. El reloj reúne los nueve chats.';
-  get('clock-table').append(table(['Hora', ...scopes.map(area => area.name), 'Total'],
-    hours.map(hour => [hourLabel(hour), ...scopes.map(area => profiles.get(area.name).activity[hour]), overall.activity[hour]])));
+
 }
 
 function section(title, description) {
@@ -124,56 +123,82 @@ function section(title, description) {
   return block;
 }
 
-function details(label, ...contents) {
-  const node = element('details');
-  node.append(element('summary', label), ...contents);
-  return node;
-}
-
 const wordNote = 'Frecuencias calculadas sobre el vocabulario común en castellano y catalán que se conservó en los datos.';
 const typeNote = 'Texto reúne texto simple, texto con emoji y mensajes con enlace. El porcentaje se calcula sobre Texto y Pregunta. Se excluyen los registros omitidos y los mensajes con solo emojis o signos.';
 const delayNote = 'Media desde un mensaje recibido hasta el siguiente si lo envié yo. La hora corresponde al momento en que respondí. Las pausas también pueden incluir tiempo fuera de WhatsApp.';
 const weekNote = 'Cada casilla cuenta únicamente los mensajes que envié, agrupados por día y hora. La escala es la misma en todos los ámbitos.';
 
-function wordsStory(profile) {
+function wordsStory(profile, compare = false) {
   const block = section('Las palabras que más uso', wordNote);
   if (!profile.words.length) {
     block.append(element('p', 'No hay palabras registradas.'));
     return block;
   }
-  const [winner, frequency] = profile.words[0];
-  const leading = profile.words.slice(0, 8);
-  const topShare = sum(leading.map(([, count]) => count)) / profile.wordTotal * 100;
   const story = element('div', null, 'word-story');
   const stage = element('div', null, 'word-stage');
-  stage.setAttribute('aria-hidden', 'true');
-  const left = element('div', null, 'word-grid');
-  const right = element('div', null, 'word-grid');
-  const central = element('p', null, 'word-center');
-  [...profile.words.slice(0, 56)].sort(([a], [b]) => a.localeCompare(b, 'es')).forEach(([term], index) => {
-    const word = element('span', term, leading.some(([key]) => key === term) ? 'frequent' : '');
-    (index % 2 ? right : left).append(word);
-  });
-  const messages = [
-    [fmt.format(profile.wordTotal) + ' apariciones', ' de ' + fmt.format(profile.words.length) + ' palabras distintas en el vocabulario registrado.'],
-    [percent(topShare), ' de las apariciones se concentra en las ' + leading.length + ' palabras más repetidas.'],
-    [winner, fmt.format(frequency) + ' apariciones. Es el ' + percent(frequency / profile.wordTotal * 100) + ' de las apariciones registradas.'],
-  ];
-  stage.append(left, central, right);
+  const cloud = element('div', null, 'word-cloud');
+  cloud.setAttribute('aria-hidden', 'true');
+  const central = element('div', null, 'word-center');
   const steps = element('div', null, 'word-steps');
+  const messages = [];
+  const top = profile.words.slice(0, 8);
+  const overallWinner = profile.words[0];
+  messages.push(
+    {profile, label: compare ? 'Todos los ámbitos' : '', title: fmt.format(profile.wordTotal) + ' apariciones',
+      copy: 'de ' + fmt.format(profile.words.length) + ' palabras distintas en el vocabulario registrado.'},
+    {profile, label: compare ? 'Todos los ámbitos' : '', title: percent(sum(top.map(([, count]) => count)) / profile.wordTotal * 100),
+      copy: 'de las apariciones se concentra en ' + top.map(([word]) => word).join(', ') + '.'},
+    winnerMessage(profile, compare ? 'La palabra más usada en general' : 'La palabra más usada')
+  );
+  if (compare) {
+    for (const area of scopes) {
+      messages.push(winnerMessage(profiles.get(area.name), area.name, overallWinner[0]));
+    }
+  }
+
+  function winnerMessage(current, label, generalWord) {
+    const [word, count] = current.words[0];
+    const comparison = generalWord == null ? '' : word === generalWord
+      ? ' También es la primera en el conjunto.'
+      : ' En el conjunto, la primera es «' + generalWord + '».';
+    return {profile: current, label, title: word, winner: true,
+      copy: fmt.format(count) + ' apariciones · ' + percent(count / current.wordTotal * 100) + ' del vocabulario registrado.' + comparison};
+  }
+
+  messages.forEach(() => steps.append(element('div')));
   steps.setAttribute('aria-hidden', 'true');
-  for (const message of messages) steps.append(element('div'));
+  stage.append(cloud, central);
   story.append(stage, steps);
-  const transcript = element('div', null, 'word-transcript');
-  messages.forEach(([lead, copy]) => transcript.append(element('p', lead + ' · ' + copy.trim())));
-  block.append(story, details('Ver cifras y palabras más frecuentes', transcript,
-    table(['Palabra', 'Apariciones'], profile.words.slice(0, 56).map(([term, count]) => [term, fmt.format(count)]))));
+  block.append(story);
+  let currentProfile;
+  let activeIndex = -1;
   updateWords = () => {
-    const distance = window.innerHeight * .38;
-    const index = Math.max(0, Math.min(2, Math.floor((window.innerHeight * .32 - story.getBoundingClientRect().top) / distance)));
-    if (stage.dataset.step === String(index)) return;
-    stage.dataset.step = index;
-    central.replaceChildren(element('strong', messages[index][0], index === 2 ? 'winner' : ''), messages[index][1]);
+    const availableTop = scopeNav.offsetHeight;
+    story.style.setProperty('--scope-height', availableTop + 'px');
+    const index = Math.max(0, steps.offsetHeight
+      ? Math.min(messages.length - 1, Math.floor((availableTop - story.getBoundingClientRect().top) / (steps.offsetHeight / messages.length)))
+      : 0);
+    if (activeIndex === index) return;
+    activeIndex = index;
+    const message = messages[index];
+    stage.dataset.step = message.winner ? 'winner' : String(index);
+    if (currentProfile !== message.profile) {
+      currentProfile = message.profile;
+      const leading = new Set(currentProfile.words.slice(0, 8).map(([word]) => word));
+      cloud.replaceChildren(...currentProfile.words.slice(0, 48)
+        .map(([word], index) => ({word, order: (index * 19) % 53}))
+        .sort((a, b) => a.order - b.order)
+        .map(({word}, index) => {
+          const mark = element('span', word, leading.has(word) ? 'frequent' : '');
+          mark.style.setProperty('--shift-x', ((index * 17 % 23) - 11) + '%');
+          mark.style.setProperty('--shift-y', ((index * 11 % 19) - 9) + 'px');
+          mark.style.setProperty('--word-scale', [.86, 1, 1.12, .94, 1.2][index % 5]);
+          return mark;
+        }));
+    }
+    const label = element('p', message.label, 'meta');
+    label.hidden = !message.label;
+    central.replaceChildren(label, element('strong', message.title), element('p', message.copy));
   };
   return block;
 }
@@ -243,10 +268,7 @@ function typesStory(profile) {
   const textShare = questionShare == null ? null : 100 - questionShare;
   const displays = [glass('Texto', textShare, 0), glass('Pregunta', questionShare, 6)];
   charts.append(...displays.map(display => display.card));
-  block.append(charts, details('Ver recuentos y porcentajes', table(['Tipo', 'Mensajes', 'Porcentaje'], [
-    ['Texto', fmt.format(profile.texts), textShare == null ? 'Sin datos' : percent(textShare)],
-    ['Pregunta', fmt.format(profile.questions), questionShare == null ? 'Sin datos' : percent(questionShare)],
-  ])));
+  block.append(charts);
   animateWhenVisible(charts, elapsed => {
     displays.forEach(display => display.draw(elapsed));
     return elapsed >= 2670;
@@ -258,19 +280,35 @@ function delayStory(profile) {
   const block = section('Cuánto tardo en responder', delayNote);
   const scroll = element('div', null, 'track-scroll');
   const track = element('div', null, 'track');
-  track.setAttribute('aria-hidden', 'true');
   const walker = element('div', null, 'walker');
   walker.style.left = '2.083%';
   walker.append(...Array.from({length: 5}, () => element('i')));
   const axis = element('div', null, 'track-axis');
   axis.append(...hours.map(hour => element('span', two(hour))));
   const readout = element('p', 'La media por hora aparece a medida que avanza la figura.', 'response-summary');
-  track.append(walker, axis);
+  walker.setAttribute('aria-hidden', 'true');
+  axis.setAttribute('aria-hidden', 'true');
+  const slider = element('input', null, 'hour-scrubber');
+  slider.type = 'range';
+  slider.min = '0';
+  slider.max = '23';
+  slider.value = '23';
+  slider.hidden = true;
+  slider.setAttribute('aria-label', 'Consultar la media de respuesta por hora');
+  slider.setAttribute('aria-describedby', 'hour-response-readout');
+  readout.id = 'hour-response-readout';
+  slider.addEventListener('input', () => {
+    const hour = Number(slider.value);
+    walker.style.left = (hour + .5) / 24 * 100 + '%';
+    const result = hourLabel(hour) + ' · ' + duration(profile.delays[hour]);
+    slider.setAttribute('aria-valuetext', result);
+    readout.textContent = result;
+  });
+  const instruction = element('p', 'Arrastra la figura o usa las flechas del teclado para consultar una hora.', 'scrubber-instruction');
+  instruction.hidden = true;
+  track.append(walker, axis, slider);
   scroll.append(track);
-  block.append(scroll, readout, details('Ver medias por hora y media total', table(['Franja', 'Media', 'Respuestas'], [
-    ...hours.map(hour => [hourLabel(hour), duration(profile.delays[hour]), fmt.format(profile.delayCounts[hour])]),
-    ['Media total', duration(profile.average), fmt.format(sum(profile.delayCounts))],
-  ])));
+  block.append(scroll, readout, instruction);
   const bounds = [0];
   for (const value of profile.delays) {
     const step = value == null ? 180 : 240 + Math.min(1, Math.log1p(value) / 8) * 690;
@@ -282,7 +320,12 @@ function delayStory(profile) {
     const hour = end ? 23 : bounds.findIndex(time => time > elapsed) - 1;
     const portion = end ? 0 : (elapsed - bounds[hour]) / (bounds[hour + 1] - bounds[hour]);
     walker.style.left = (hour + .5 + (hour === 23 ? 0 : portion)) / 24 * 100 + '%';
-    if (end) readout.textContent = 'Media total · ' + duration(profile.average) + ' · ' + fmt.format(sum(profile.delayCounts)) + ' respuestas';
+    if (end) {
+      readout.textContent = 'Media total · ' + duration(profile.average) + ' · ' + fmt.format(sum(profile.delayCounts)) + ' respuestas';
+      slider.setAttribute('aria-valuetext', hourLabel(23) + ' · ' + duration(profile.delays[23]));
+      slider.hidden = false;
+      instruction.hidden = false;
+    }
     else if (hour !== previousHour) readout.textContent = hourLabel(hour) + ' · ' + duration(profile.delays[hour]);
     previousHour = hour;
     return end;
@@ -290,7 +333,7 @@ function delayStory(profile) {
   return block;
 }
 const heatBands = [
-  {limit: 0, label: '0', color: '#edf0e7'},
+  {limit: 0, label: '0', color: '#e8dfcd'},
   {limit: 5, label: '1–5', color: '#d8e4d0'},
   {limit: 15, label: '6–15', color: '#acbf9f'},
   {limit: 30, label: '16–30', color: '#759772'},
@@ -320,14 +363,13 @@ function heatGrid(profile, name) {
     row.append(label);
     for (const hour of hours) {
       const count = profile.weekly[day]?.[hour];
-      const cell = element('span', day === -1 ? two(hour) : count || '·', day === -1 ? '' : 'heat-cell');
+      const cell = element('span', day === -1 ? two(hour) : null, day === -1 ? '' : 'heat-cell');
       cell.setAttribute('role', day === -1 ? 'columnheader' : 'cell');
       if (day >= 0) {
         const band = heatBands.find(entry => count <= entry.limit);
         cell.style.setProperty('--cell', band.color);
-        if (count > 30) cell.replaceChildren(element('b', count));
-        cell.title = days[day] + ' ' + hourLabel(hour) + ' · ' + count + ' mensajes';
-        cell.setAttribute('aria-label', cell.title);
+        const cellLabel = days[day] + ' ' + hourLabel(hour) + ' · ' + count + ' mensajes';
+        cell.setAttribute('aria-label', cellLabel);
       }
       row.append(cell);
     }
@@ -372,16 +414,7 @@ function bestArea(score, ascending = false) {
 }
 
 function compareStories() {
-  const words = section('Las palabras que más uso', wordNote);
-  const [term, count] = overall.words[0];
-  const sharedTop = scopes.filter(area => profiles.get(area.name).words[0]?.[0] === term);
-  words.append(compareTable(['Palabras más usadas', 'Apariciones registradas'], profile => [
-    profile.words.slice(0, 5).map(([term, count]) => term + ' (' + fmt.format(count) + ')').join(' · '),
-    fmt.format(profile.wordTotal),
-  ]), conclusion('La palabra más repetida en el conjunto es «' + term + '» (' + fmt.format(count) +
-    ' apariciones). ' + (sharedTop.length ?
-      'También encabeza ' + new Intl.ListFormat('es').format(sharedTop.map(area => area.name.toLowerCase())) + '.' :
-      'Las primeras posiciones cambian según el ámbito.')));
+  const words = wordsStory(overall, true);
 
   const types = section('Tipo de mensajes', typeNote);
   const questionArea = bestArea(profile => profile.questionShare);

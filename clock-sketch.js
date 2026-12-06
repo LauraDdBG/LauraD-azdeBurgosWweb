@@ -34,7 +34,7 @@ function drawActivityClock(host, totals, peak) {
       const [x, y] = point(274, angle);
       context.textAlign = 'center';
       context.textBaseline = 'middle';
-      context.font = hour === peak ? 'bold 25px Georgia' : '17px Georgia';
+      context.font = hour === peak ? 'bold 25px Inter, sans-serif' : '17px Inter, sans-serif';
       context.fillText(two(hour), x, y);
       if (hour === peak && total) {
         context.beginPath();
@@ -47,12 +47,15 @@ function drawActivityClock(host, totals, peak) {
     });
   }
 
+  let visibleContext;
   const fallback = document.createElement('canvas');
   fallback.width = 600;
   fallback.height = 600;
   fallback.setAttribute('aria-hidden', 'true');
   host.prepend(fallback);
-  draw(fallback.getContext('2d'));
+  visibleContext = fallback.getContext('2d');
+  draw(visibleContext);
+  document.fonts?.ready.then(() => draw(visibleContext));
 
   if (typeof p5 === 'function') {
     new p5(p => {
@@ -62,7 +65,8 @@ function drawActivityClock(host, totals, peak) {
         p.noLoop();
       };
       p.draw = () => {
-        draw(p.drawingContext);
+        visibleContext = p.drawingContext;
+        draw(visibleContext);
         fallback.remove();
       };
     }, host);

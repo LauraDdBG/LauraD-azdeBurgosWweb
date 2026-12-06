@@ -4,11 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>A qué hora escribo · Investigación personal</title>
-  <link rel="stylesheet" href="style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="style.css?v=inter">
   <script defer src="https://cdn.jsdelivr.net/npm/p5@2.3.4/lib/p5.min.js"></script>
   <script defer src="chat-data.js"></script>
-  <script defer src="clock-sketch.js"></script>
-  <script defer src="script.js"></script>
+  <script defer src="clock-sketch.js?v=inter"></script>
+  <script defer src="script.js?v=inter"></script>
 </head>
 <body>
   <header class="site-header">
@@ -34,7 +37,6 @@
         <h2 id="story-title">Lo que cuenta el reloj</h2>
         <p id="clock-summary"></p>
         <p id="clock-note"></p>
-        <details><summary>Consultar mensajes por hora</summary><div id="clock-table" class="table-wrap"></div></details>
       </section>
     </section>
     <section id="proyecto" hidden><div class="subhead"><p class="meta">Investigación personal</p><h1 tabindex="-1">Proyecto</h1><p>¿Cómo cambia mi lenguaje digital dependiendo del momento del día?</p></div><div class="body grid"><aside class="side"><h2>La muestra</h2><p class="copy">Nueve conversaciones de cinco ámbitos. Las fechas de las exportaciones se interpretan en formato mes/día/año. Los chats tienen periodos de cobertura distintos.</p></aside><div class="main"><h2>Qué observo</h2><p class="copy">La hora a la que escribo, las palabras que uso, el tipo de mensaje y cómo se suceden las respuestas en cada conversación.</p><div class="editorial-block"><h3>Conversaciones por ámbito</h3><table><thead><tr><th>Ámbito</th><th>Conversaciones</th></tr></thead><tbody><tr><td>Trabajo</td><td>2</td></tr><tr><td>Universidad</td><td>2</td></tr><tr><td>Familia</td><td>2</td></tr><tr><td>Voluntariado</td><td>1</td></tr><tr><td>Amistades</td><td>2</td></tr></tbody></table></div><div class="editorial-block"><h3>Cómo se calculan las métricas</h3><p>Cada mensaje se agrupa según la hora y el día de la semana de la exportación. Las respuestas se agrupan por la hora del mensaje propio. La extensión se mide en caracteres Unicode de los mensajes de texto propios. El ritmo se estima con la media de los minutos entre un mensaje recibido y el siguiente mensaje consecutivo, cuando lo envío yo. Las pausas pueden incluir tiempo fuera de WhatsApp.</p><p>Los avisos del sistema quedan fuera. Los registros identificados como multimedia o mensajes eliminados se cuentan como actividad cuando tienen autor, y quedan fuera del cálculo de longitud. Las diferencias de cobertura entre chats afectan a los totales. La formalidad queda como pregunta cualitativa.</p></div></div></div></section>

@@ -1,6 +1,509 @@
-const boton = document.querySelector('#boton');
-const texto = document.querySelector('#texto');
+const scopes = [
+  {name: 'Trabajo', slug: 'trabajo', color: '#264c3d'},
+  {name: 'Universidad', slug: 'universidad', color: '#4d765d'},
+  {name: 'Familia', slug: 'familia', color: '#718d59'},
+  {name: 'Voluntariado', slug: 'voluntariado', color: '#9da867'},
+  {name: 'Amistades', slug: 'amistades', color: '#b2c7a2'},
+];
+const hours = Array.from({length: 24}, (_, hour) => hour);
+const days = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
+const fmt = new Intl.NumberFormat('es-ES', {maximumFractionDigits: 1});
+const two = n => String(n).padStart(2, '0');
+const hourLabel = hour => two(hour) + ':00';
+const sum = numbers => numbers.reduce((total, value) => total + value, 0);
+const duration = value => value == null ? 'Sin respuestas' : fmt.format(value) + ' min';
+const percent = value => fmt.format(value) + ' %';
+const get = id => document.getElementById(id);
 
-boton.addEventListener('click', () => {
-  texto.hidden = !texto.hidden;
+function element(tag, text, className) {
+  const node = document.createElement(tag);
+  if (text != null) node.textContent = text;
+  if (className) node.className = className;
+  return node;
+}
+
+function aggregate(list) {
+  const activity = hours.map(() => 0);
+  const weekly = days.map(() => hours.map(() => 0));
+  const delayTotals = hours.map(() => 0);
+  const delayCounts = hours.map(() => 0);
+  const words = new Map();
+  let texts = 0;
+  let questions = 0;
+  for (const chat of list) {
+    chat.bins.forEach((bin, hour) => {
+      activity[hour] += bin.mine;
+      bin.week.forEach(([mine], day) => weekly[day][hour] += mine);
+      for (const [minutes, count] of bin.delay) {
+        delayTotals[hour] += minutes * count;
+        delayCounts[hour] += count;
+      }
+    });
+    for (const row of chat.observations) {
+      if (row.type === 'Pregunta') questions += row.count;
+      if (['Texto', 'Texto con emoji', 'Con enlace'].includes(row.type)) texts += row.count;
+      for (const [term, count] of row.words) words.set(term, (words.get(term) ?? 0) + count);
+    }
+  }
+  return {
+    activity, weekly, texts, questions, delayCounts,
+    wordTotal: sum([...words.values()]),
+    words: [...words].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'es')),
+    delays: delayTotals.map((total, hour) => delayCounts[hour] ? total / delayCounts[hour] : null),
+    average: sum(delayCounts) ? sum(delayTotals) / sum(delayCounts) : null,
+    questionShare: texts + questions ? questions / (texts + questions) * 100 : null,
+    chatCount: list.length,
+  };
+}
+
+const profiles = new Map(scopes.map(area => [area.name, aggregate(chats.filter(chat => chat.scope === area.name))]));
+const overall = aggregate(chats);
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+let updateWords;
+let pendingFrame = false;
+let observers = [];
+let animationVersion = 0;
+
+function table(headers, rows, className) {
+  const wrap = element('div', null, className ? 'table-wrap ' + className : 'table-wrap');
+  const grid = element('table');
+  const header = grid.createTHead().insertRow();
+  for (const label of headers) {
+    const cell = element('th', label);
+    cell.scope = 'col';
+    header.append(cell);
+  }
+  const body = grid.createTBody();
+  for (const [label, ...values] of rows) {
+    const row = body.insertRow();
+    const cell = element('th', label);
+    cell.scope = 'row';
+    row.append(cell);
+    for (const value of values) {
+      const data = element('td');
+      if (value instanceof Node) data.append(value);
+      else data.textContent = value;
+      row.append(data);
+    }
+  }
+  wrap.append(grid);
+  return wrap;
+}
+
+function legendItem(name, color) {
+  const item = element('span', name);
+  const dot = element('i', null, 'swatch');
+  dot.style.setProperty('--swatch', color);
+  dot.setAttribute('aria-hidden', 'true');
+  item.prepend(dot);
+  return item;
+}
+
+function initClock() {
+  const peak = overall.activity.indexOf(Math.max(...overall.activity));
+  const busiest = [...scopes].sort((a, b) => profiles.get(b.name).activity[peak] - profiles.get(a.name).activity[peak])[0];
+  const count = overall.activity[peak];
+  const evening = sum(overall.activity.slice(18));
+  const total = sum(overall.activity);
+  const center = element('div', null, 'clock-center');
+  center.append(element('strong', hourLabel(peak)), element('span', fmt.format(count) + ' mensajes'));
+  get('clock-face').append(center);
+  drawActivityClock(get('clock-face'), overall.activity, peak);
+  get('clock-key').append(...scopes.map(area => legendItem(area.name, area.color)));
+  get('clock-summary').textContent = 'Entre las 18:00 y la medianoche envío el ' + percent(evening / total * 100) +
+    ' de mis mensajes. Mi hora más activa empieza a las ' + hourLabel(peak) + ', con ' + fmt.format(count) +
+    ' mensajes. En esa hora, ' + busiest.name.toLowerCase() + ' aporta el mayor volumen.';
+  get('clock-note').textContent = 'Cada sector representa una hora. El área de cada tramo de color indica cuántos mensajes propios envié en ese ámbito. El reloj reúne los nueve chats.';
+  get('clock-table').append(table(['Hora', ...scopes.map(area => area.name), 'Total'],
+    hours.map(hour => [hourLabel(hour), ...scopes.map(area => profiles.get(area.name).activity[hour]), overall.activity[hour]])));
+}
+
+function section(title, description) {
+  const block = element('section', null, 'story-section');
+  block.append(element('h2', title), element('p', description));
+  return block;
+}
+
+function details(label, ...contents) {
+  const node = element('details');
+  node.append(element('summary', label), ...contents);
+  return node;
+}
+
+const wordNote = 'Frecuencias calculadas sobre el vocabulario común en castellano y catalán que se conservó en los datos.';
+const typeNote = 'Texto reúne texto simple, texto con emoji y mensajes con enlace. El porcentaje se calcula sobre Texto y Pregunta. Se excluyen los registros omitidos y los mensajes con solo emojis o signos.';
+const delayNote = 'Media desde un mensaje recibido hasta el siguiente si lo envié yo. La hora corresponde al momento en que respondí. Las pausas también pueden incluir tiempo fuera de WhatsApp.';
+const weekNote = 'Cada casilla cuenta únicamente los mensajes que envié, agrupados por día y hora. La escala es la misma en todos los ámbitos.';
+
+function wordsStory(profile) {
+  const block = section('Las palabras que más uso', wordNote);
+  if (!profile.words.length) {
+    block.append(element('p', 'No hay palabras registradas.'));
+    return block;
+  }
+  const [winner, frequency] = profile.words[0];
+  const leading = profile.words.slice(0, 8);
+  const topShare = sum(leading.map(([, count]) => count)) / profile.wordTotal * 100;
+  const story = element('div', null, 'word-story');
+  const stage = element('div', null, 'word-stage');
+  stage.setAttribute('aria-hidden', 'true');
+  const left = element('div', null, 'word-grid');
+  const right = element('div', null, 'word-grid');
+  const central = element('p', null, 'word-center');
+  [...profile.words.slice(0, 56)].sort(([a], [b]) => a.localeCompare(b, 'es')).forEach(([term], index) => {
+    const word = element('span', term, leading.some(([key]) => key === term) ? 'frequent' : '');
+    (index % 2 ? right : left).append(word);
+  });
+  const messages = [
+    [fmt.format(profile.wordTotal) + ' apariciones', ' de ' + fmt.format(profile.words.length) + ' palabras distintas en el vocabulario registrado.'],
+    [percent(topShare), ' de las apariciones se concentra en las ' + leading.length + ' palabras más repetidas.'],
+    [winner, fmt.format(frequency) + ' apariciones. Es el ' + percent(frequency / profile.wordTotal * 100) + ' de las apariciones registradas.'],
+  ];
+  stage.append(left, central, right);
+  const steps = element('div', null, 'word-steps');
+  steps.setAttribute('aria-hidden', 'true');
+  for (const message of messages) steps.append(element('div'));
+  story.append(stage, steps);
+  const transcript = element('div', null, 'word-transcript');
+  messages.forEach(([lead, copy]) => transcript.append(element('p', lead + ' · ' + copy.trim())));
+  block.append(story, details('Ver cifras y palabras más frecuentes', transcript,
+    table(['Palabra', 'Apariciones'], profile.words.slice(0, 56).map(([term, count]) => [term, fmt.format(count)]))));
+  updateWords = () => {
+    const distance = window.innerHeight * .38;
+    const index = Math.max(0, Math.min(2, Math.floor((window.innerHeight * .32 - story.getBoundingClientRect().top) / distance)));
+    if (stage.dataset.step === String(index)) return;
+    stage.dataset.step = index;
+    central.replaceChildren(element('strong', messages[index][0], index === 2 ? 'winner' : ''), messages[index][1]);
+  };
+  return block;
+}
+
+function animateWhenVisible(target, draw) {
+  const version = animationVersion;
+  if (reduceMotion.matches || typeof IntersectionObserver === 'undefined') {
+    draw(Infinity);
+    return;
+  }
+  const observer = new IntersectionObserver(entries => {
+    if (!entries.some(entry => entry.isIntersecting)) return;
+    observer.disconnect();
+    let start;
+    function frame(now) {
+      if (version !== animationVersion) return;
+      start ??= now;
+      if (!draw(now - start)) requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  }, {threshold: .2});
+  observer.observe(target);
+  observers.push(observer);
+}
+
+function glass(label, share, seed) {
+  const card = element('div', null, 'glass-card');
+  const scene = element('div', null, 'glass-scene');
+  scene.setAttribute('aria-hidden', 'true');
+  const vessel = element('div', null, 'glass');
+  const letters = element('div', null, 'liquid-letters');
+  const alphabet = 'abecedariopreguntatexto';
+  for (let row = 0; row < 17; row++) {
+    letters.append(element('span', Array.from({length: 17}, (_, col) => alphabet[(col * 5 + row * 7 + seed) % alphabet.length]).join('')));
+  }
+  letters.style.height = '0%';
+  vessel.append(letters);
+  const falling = Array.from({length: 10}, (_, index) => {
+    const letter = element('span', alphabet[(index * 3 + seed) % alphabet.length], 'falling');
+    letter.style.left = (16 + (index * 17 % 65)) + '%';
+    scene.append(letter);
+    letter.hidden = true;
+    return letter;
+  });
+  scene.append(vessel);
+  const value = element('strong', share == null ? 'Sin datos' : '0 %');
+  value.setAttribute('aria-hidden', 'true');
+  card.append(scene, element('span', label), value);
+  return {card, draw(elapsed) {
+    if (share == null) return;
+    const progress = Math.min(1, Math.max(0, (elapsed - 320) / 2350));
+    const fill = progress * share;
+    letters.style.height = fill + '%';
+    value.textContent = percent(fill);
+    falling.forEach((letter, index) => {
+      const phase = ((elapsed - index * 75) % 760) / 760;
+      letter.hidden = elapsed >= 2670 || phase < 0 || !share;
+      if (!letter.hidden) letter.style.top = (-27 + phase * (116 - fill * .65)) + '%';
+    });
+  }};
+}
+
+function typesStory(profile) {
+  const block = section('Tipo de mensajes', typeNote);
+  const charts = element('div', null, 'glasses');
+  const questionShare = profile.questionShare;
+  const textShare = questionShare == null ? null : 100 - questionShare;
+  const displays = [glass('Texto', textShare, 0), glass('Pregunta', questionShare, 6)];
+  charts.append(...displays.map(display => display.card));
+  block.append(charts, details('Ver recuentos y porcentajes', table(['Tipo', 'Mensajes', 'Porcentaje'], [
+    ['Texto', fmt.format(profile.texts), textShare == null ? 'Sin datos' : percent(textShare)],
+    ['Pregunta', fmt.format(profile.questions), questionShare == null ? 'Sin datos' : percent(questionShare)],
+  ])));
+  animateWhenVisible(charts, elapsed => {
+    displays.forEach(display => display.draw(elapsed));
+    return elapsed >= 2670;
+  });
+  return block;
+}
+
+function delayStory(profile) {
+  const block = section('Cuánto tardo en responder', delayNote);
+  const scroll = element('div', null, 'track-scroll');
+  const track = element('div', null, 'track');
+  track.setAttribute('aria-hidden', 'true');
+  const walker = element('div', null, 'walker');
+  walker.style.left = '2.083%';
+  walker.append(...Array.from({length: 5}, () => element('i')));
+  const axis = element('div', null, 'track-axis');
+  axis.append(...hours.map(hour => element('span', two(hour))));
+  const readout = element('p', 'La media por hora aparece a medida que avanza la figura.', 'response-summary');
+  track.append(walker, axis);
+  scroll.append(track);
+  block.append(scroll, readout, details('Ver medias por hora y media total', table(['Franja', 'Media', 'Respuestas'], [
+    ...hours.map(hour => [hourLabel(hour), duration(profile.delays[hour]), fmt.format(profile.delayCounts[hour])]),
+    ['Media total', duration(profile.average), fmt.format(sum(profile.delayCounts))],
+  ])));
+  const bounds = [0];
+  for (const value of profile.delays) {
+    const step = value == null ? 180 : 240 + Math.min(1, Math.log1p(value) / 8) * 690;
+    bounds.push(bounds.at(-1) + step);
+  }
+  let previousHour = -1;
+  animateWhenVisible(scroll, elapsed => {
+    const end = elapsed >= bounds.at(-1);
+    const hour = end ? 23 : bounds.findIndex(time => time > elapsed) - 1;
+    const portion = end ? 0 : (elapsed - bounds[hour]) / (bounds[hour + 1] - bounds[hour]);
+    walker.style.left = (hour + .5 + (hour === 23 ? 0 : portion)) / 24 * 100 + '%';
+    if (end) readout.textContent = 'Media total · ' + duration(profile.average) + ' · ' + fmt.format(sum(profile.delayCounts)) + ' respuestas';
+    else if (hour !== previousHour) readout.textContent = hourLabel(hour) + ' · ' + duration(profile.delays[hour]);
+    previousHour = hour;
+    return end;
+  });
+  return block;
+}
+const heatBands = [
+  {limit: 0, label: '0', color: '#edf0e7'},
+  {limit: 5, label: '1–5', color: '#d8e4d0'},
+  {limit: 15, label: '6–15', color: '#acbf9f'},
+  {limit: 30, label: '16–30', color: '#759772'},
+  {limit: 60, label: '31–60', color: '#537957'},
+  {limit: Infinity, label: '61 o más', color: '#345447'},
+];
+
+function heatLegend() {
+  const key = element('div', null, 'heat-key');
+  key.append(element('strong', 'Mensajes propios por casilla'), ...heatBands.map(band => legendItem(band.label, band.color)));
+  return key;
+}
+
+function heatGrid(profile, name) {
+  const wrap = element('div', null, 'heat-wrap');
+  wrap.tabIndex = 0;
+  wrap.setAttribute('role', 'region');
+  wrap.setAttribute('aria-label', 'Cuadrícula semanal · ' + name);
+  const grid = element('div', null, 'heat');
+  grid.setAttribute('role', 'table');
+  for (let day = -1; day < days.length; day++) {
+    const row = element('div');
+    row.className = 'heat-row';
+    row.setAttribute('role', 'row');
+    const label = element('span', days[day] ?? 'Día');
+    label.setAttribute('role', day === -1 ? 'columnheader' : 'rowheader');
+    row.append(label);
+    for (const hour of hours) {
+      const count = profile.weekly[day]?.[hour];
+      const cell = element('span', day === -1 ? two(hour) : count || '·', day === -1 ? '' : 'heat-cell');
+      cell.setAttribute('role', day === -1 ? 'columnheader' : 'cell');
+      if (day >= 0) {
+        const band = heatBands.find(entry => count <= entry.limit);
+        cell.style.setProperty('--cell', band.color);
+        if (count > 30) cell.replaceChildren(element('b', count));
+        cell.title = days[day] + ' ' + hourLabel(hour) + ' · ' + count + ' mensajes';
+        cell.setAttribute('aria-label', cell.title);
+      }
+      row.append(cell);
+    }
+    grid.append(row);
+  }
+  wrap.append(grid);
+  return wrap;
+}
+
+function weekStory(profile, name) {
+  const block = section('Cómo cambia mi semana', weekNote);
+  block.append(heatLegend(), heatGrid(profile, name));
+  return block;
+}
+
+function compareTable(headers, getValues) {
+  const comparison = table(['Ámbito', ...headers], scopes.map(area =>
+    [area.name, ...getValues(profiles.get(area.name), area)]), 'comparison');
+  [...comparison.querySelectorAll('tbody tr')].forEach((row, index) => {
+    row.style.setProperty('--swatch', scopes[index].color);
+  });
+  return comparison;
+}
+
+function meter(share, color) {
+  const track = element('span', null, 'comparison-meter');
+  const bar = element('span');
+  bar.style.setProperty('--share', share + '%');
+  bar.style.setProperty('--swatch', color);
+  track.setAttribute('aria-hidden', 'true');
+  track.append(bar);
+  return track;
+}
+
+function conclusion(label) {
+  return element('p', label, 'conclusion');
+}
+
+function bestArea(score, ascending = false) {
+  return [...scopes].filter(area => score(profiles.get(area.name)) != null)
+    .sort((a, b) => (ascending ? -1 : 1) * (score(profiles.get(b.name)) - score(profiles.get(a.name))))[0];
+}
+
+function compareStories() {
+  const words = section('Las palabras que más uso', wordNote);
+  const [term, count] = overall.words[0];
+  const sharedTop = scopes.filter(area => profiles.get(area.name).words[0]?.[0] === term);
+  words.append(compareTable(['Palabras más usadas', 'Apariciones registradas'], profile => [
+    profile.words.slice(0, 5).map(([term, count]) => term + ' (' + fmt.format(count) + ')').join(' · '),
+    fmt.format(profile.wordTotal),
+  ]), conclusion('La palabra más repetida en el conjunto es «' + term + '» (' + fmt.format(count) +
+    ' apariciones). ' + (sharedTop.length ?
+      'También encabeza ' + new Intl.ListFormat('es').format(sharedTop.map(area => area.name.toLowerCase())) + '.' :
+      'Las primeras posiciones cambian según el ámbito.')));
+
+  const types = section('Tipo de mensajes', typeNote);
+  const questionArea = bestArea(profile => profile.questionShare);
+  const questionShare = profiles.get(questionArea.name).questionShare;
+  types.append(compareTable(['Texto', 'Pregunta', 'Proporción de preguntas'], (profile, area) => [
+    percent(100 - profile.questionShare), percent(profile.questionShare), meter(profile.questionShare, area.color),
+  ]), conclusion('Las preguntas son más frecuentes en ' + questionArea.name.toLowerCase() +
+    ' (' + percent(questionShare) + '). En conjunto, el ' + percent(overall.questionShare) + ' de los mensajes comparados son preguntas.'));
+
+  const delays = section('Cuánto tardo en responder', delayNote);
+  const fastest = bestArea(profile => profile.average, true);
+  const slowest = bestArea(profile => profile.average);
+  const maxDelay = profiles.get(slowest.name).average;
+  delays.append(compareTable(['Media', 'Respuestas', 'Tiempo relativo'], (profile, area) => [
+    duration(profile.average), fmt.format(sum(profile.delayCounts)), meter(profile.average / maxDelay * 100, area.color),
+  ]), conclusion('Respondo más rápido en ' + fastest.name.toLowerCase() + ' (' + duration(profiles.get(fastest.name).average) +
+    ') y más despacio en ' + slowest.name.toLowerCase() + ' (' + duration(maxDelay) + '). La media conjunta es de ' + duration(overall.average) + '.'));
+
+  const week = section('Cómo cambia mi semana', weekNote);
+  week.append(heatLegend());
+  const heat = element('div', null, 'comparison-heat');
+  for (const area of scopes) {
+    heat.append(element('h3', area.name), heatGrid(profiles.get(area.name), area.name));
+  }
+  const busiestDay = overall.weekly.map(sum).indexOf(Math.max(...overall.weekly.map(sum)));
+  const fullDays = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo'];
+  const top = bestArea(profile => sum(profile.weekly[busiestDay]));
+  week.append(heat, conclusion('El ' + fullDays[busiestDay] + ' reúne el mayor volumen de mensajes propios (' +
+    fmt.format(sum(overall.weekly[busiestDay])) + '). ' + top.name + ' es el ámbito con más mensajes ese día, con ' +
+    fmt.format(sum(profiles.get(top.name).weekly[busiestDay])) + ' mensajes.'));
+  return [words, types, delays, week];
+}
+
+const dataStory = get('data-story');
+const scopeNav = get('scope-nav');
+const scopeLinks = [...scopes, {name: 'Todo', slug: ''}].map(area => {
+  const link = element('a', area.name);
+  link.href = '#datos' + (area.slug ? '/' + area.slug : '');
+  scopeNav.append(link);
+  return link;
 });
+const pageLinks = [...document.querySelectorAll('.site-header nav a')];
+let shownPage;
+let shownScope;
+
+function chapterPosition() {
+  const chapters = [...dataStory.children];
+  const offset = scopeNav.getBoundingClientRect().bottom;
+  const index = chapters.findLastIndex(chapter => chapter.getBoundingClientRect().top <= offset);
+  if (index < 0) return {y: window.scrollY};
+  const chapter = chapters[index];
+  return {index, fraction: (offset - chapter.getBoundingClientRect().top) / chapter.offsetHeight};
+}
+
+function scopeAt(area) {
+  for (const observer of observers) observer.disconnect();
+  observers = [];
+  animationVersion++;
+  updateWords = undefined;
+  const profile = area ? profiles.get(area.name) : overall;
+  get('scope-title').textContent = area?.name ?? 'Todo';
+  get('scope-note').textContent = fmt.format(sum(profile.activity)) + ' mensajes propios · ' +
+    profile.chatCount + (profile.chatCount === 1 ? ' conversación' : ' conversaciones');
+  dataStory.replaceChildren(...(area ? [
+    wordsStory(profile), typesStory(profile), delayStory(profile), weekStory(profile, area.name),
+  ] : compareStories()));
+  for (const link of scopeLinks) {
+    if (link.hash === '#datos' + (area ? '/' + area.slug : '')) link.setAttribute('aria-current', 'page');
+    else link.removeAttribute('aria-current');
+  }
+}
+
+function route() {
+  const [requested, slug] = location.hash.slice(1).split('/');
+  const page = ['inicio', 'proyecto', 'narrativa', 'datos'].includes(requested) ? requested : 'inicio';
+  const area = scopes.find(entry => entry.slug === slug);
+  if (page === shownPage && (page !== 'datos' || area?.slug === shownScope)) return;
+  const position = shownPage === 'datos' && page === 'datos' ? chapterPosition() : null;
+  const hadPage = Boolean(shownPage);
+  const pageChanged = page !== shownPage;
+  for (const panel of ['inicio', 'proyecto', 'narrativa', 'datos']) get(panel === 'datos' ? 'datos-page' : panel).hidden = panel !== page;
+  for (const link of pageLinks) {
+    if (link.hash === '#' + page) link.setAttribute('aria-current', 'page');
+    else link.removeAttribute('aria-current');
+  }
+  if (page === 'datos') scopeAt(area);
+  shownPage = page;
+  shownScope = area?.slug;
+  if (position) {
+    const chapter = dataStory.children[position.index];
+    const y = chapter
+      ? window.scrollY + chapter.getBoundingClientRect().top - scopeNav.offsetHeight + position.fraction * chapter.offsetHeight
+      : position.y;
+    window.scrollTo(0, y);
+  } else {
+    window.scrollTo(0, 0);
+    if (hadPage && pageChanged) get(page === 'datos' ? 'datos-page' : page).querySelector('h1').focus({preventScroll: true});
+  }
+  if (page === 'datos') updateWords?.();
+}
+
+for (const button of document.querySelectorAll('[data-scene]')) {
+  button.addEventListener('click', () => {
+    for (const candidate of document.querySelectorAll('[data-scene]')) {
+      const current = candidate === button;
+      candidate.setAttribute('aria-pressed', String(current));
+      get(candidate.getAttribute('aria-controls')).hidden = !current;
+    }
+  });
+}
+function refreshWords() {
+  if (shownPage !== 'datos' || !updateWords || pendingFrame) return;
+  pendingFrame = true;
+  requestAnimationFrame(() => {
+    pendingFrame = false;
+    if (shownPage === 'datos') updateWords?.();
+  });
+}
+
+history.scrollRestoration = 'manual';
+window.addEventListener('hashchange', route);
+window.addEventListener('resize', refreshWords);
+window.addEventListener('scroll', refreshWords, {passive: true});
+initClock();
+route();

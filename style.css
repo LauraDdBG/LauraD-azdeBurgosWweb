@@ -116,33 +116,32 @@ th, td { padding: .45em .65em; border-bottom: 1px solid var(--line); }
 }
 .word-cloud {
   position: absolute;
-  inset: clamp(.85rem, 3vw, 3rem);
-  display: grid;
-  grid-template-columns: repeat(8, minmax(0, 1fr));
-  grid-template-rows: repeat(6, minmax(0, 1fr));
-  align-items: center;
-  justify-items: center;
-  color: var(--green);
+  inset: 0;
+  color: #435b4c;
 }
 .word-cloud span {
-  font-size: calc(clamp(.96rem, 2.45vw, 2.45rem) * var(--word-scale));
-  font-weight: 500;
-  line-height: 1;
+  position: absolute;
+  font-size: calc(clamp(.76rem, 1.36vw, 1.26rem) * var(--word-scale));
+  font-weight: 600;
+  line-height: 1.2;
   white-space: nowrap;
-  opacity: .7;
-  transform: translate(var(--shift-x), var(--shift-y));
-  transition: opacity .25s;
+  transition: color .85s ease, background-color .9s ease, box-shadow .9s ease;
 }
 .word-stage[data-step="1"] .word-cloud span:not(.frequent),
-.word-stage[data-step="winner"] .word-cloud span { opacity: .19; }
-.word-stage[data-step="1"] .frequent { opacity: 1; font-weight: 700; }
+.word-stage[data-step="winner"] .word-cloud span:not(.is-winner) { color: #536959; }
+.word-stage[data-step="1"] .word-cloud .frequent,
+.word-stage[data-step="winner"] .word-cloud .is-winner {
+  color: #264c3d;
+  background: #dce5d8;
+  box-shadow: 0 0 0 .23em #dce5d8;
+  border-radius: .1em;
+}
 .word-center {
   position: relative;
   width: min(63%, 42rem);
   text-align: center;
   font: var(--text-size)/1.35 var(--sans);
   background: var(--paper);
-  box-shadow: 0 0 3rem 2rem var(--paper);
   padding: clamp(.4rem, 2vw, 1.6rem);
   overflow-wrap: anywhere;
 }
@@ -152,14 +151,38 @@ th, td { padding: .45em .65em; border-bottom: 1px solid var(--line); }
   color: var(--green);
   line-height: 1.04;
 }
+.word-center .winning-word {
+  color: #264c3d;
+  font-weight: var(--title-weight);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .word-center .winning-word { animation: reveal-word 1.05s ease-out both; }
+}
+@keyframes reveal-word {
+  from { opacity: .48; transform: translateY(.22em); }
+  to { opacity: 1; transform: translateY(0); }
+}
 .word-steps > div { height: 62svh; pointer-events: none; }
 .glasses { display: flex; justify-content: center; flex-wrap: wrap; gap: 2rem clamp(1.2rem, 10vw, 9rem); margin: 2rem 0 1rem; }
 .glass-card { width: min(36%, 10rem); text-align: center; }
 .glass-scene { position: relative; height: 12rem; margin-bottom: .5rem; }
 .glass { position: absolute; inset: 27% 8% 0; border: 2px solid var(--green); border-top: 0; border-radius: 0 0 25% 25%; overflow: hidden; }
-.liquid-letters { position: absolute; bottom: 0; overflow: hidden; width: 100%; display: flex; flex-direction: column-reverse; gap: .06em; background: #dce5d8; font-weight: var(--heading-weight); line-height: 1; color: var(--green); }
-.liquid-letters span { white-space: nowrap; letter-spacing: var(--text-spacing); }
-.falling { position: absolute; color: var(--green); }
+.liquid-letters {
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+  overflow: hidden;
+  background: #dce5d8;
+}
+.settled-letter, .falling {
+  position: absolute;
+  font-size: var(--label-size);
+  font-weight: var(--heading-weight);
+  line-height: 1;
+  color: var(--green);
+  text-shadow: 0 .55px #78957b, .45px 1.15px #264c3d;
+}
+.settled-letter:nth-child(3n), .falling:nth-child(3n) { color: #4d765d; }
 .glass-card strong { display: block; color: var(--green); }
 .track-scroll { overflow-x: auto; margin: 1.4rem 0 0; }
 .track { position: relative; padding-top: 3.3rem; }
@@ -201,9 +224,6 @@ th, td { padding: .45em .65em; border-bottom: 1px solid var(--line); }
 @media (max-width: 760px) {
   .grid { grid-template-columns: 1fr; }
   .grid > .main:only-child { grid-column: auto; }
-  .word-cloud { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: repeat(8, minmax(0, 1fr)); }
-  .word-cloud span:nth-child(n+33) { display: none; }
-  .word-cloud span { font-size: calc(clamp(.96rem, 3.8vw, 1.6rem) * var(--word-scale)); }
   .word-center { width: 69%; }
 }
 @media (prefers-reduced-motion: reduce) {

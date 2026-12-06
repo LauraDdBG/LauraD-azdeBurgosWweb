@@ -137,6 +137,44 @@ const typeNote = 'Texto reúne texto simple, texto con emoji y mensajes con enla
 const delayNote = 'Media desde un mensaje recibido hasta el siguiente si lo envié yo. La hora corresponde al momento en que respondí. Las pausas también pueden incluir tiempo fuera de WhatsApp.';
 const weekNote = 'Cada casilla cuenta únicamente los mensajes que envié, agrupados por día y hora. La escala es la misma en todos los ámbitos.';
 
+function scatterWords(stage, cloud, central) {
+  const width = stage.clientWidth;
+  const height = stage.clientHeight;
+  if (!width || !height) return;
+  const padding = 12;
+  const protectedArea = {
+    x: central.offsetLeft - 15, y: central.offsetTop - 15,
+    width: central.offsetWidth + 30, height: central.offsetHeight + 30,
+  };
+  const occupied = [protectedArea];
+  let seed = 113;
+  const random = () => {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    return seed / 4294967296;
+  };
+  const overlaps = (a, b) => a.x < b.x + b.width && a.x + a.width > b.x &&
+    a.y < b.y + b.height && a.y + a.height > b.y;
+  for (const word of cloud.children) {
+    word.hidden = false;
+    const box = {width: word.offsetWidth + 8, height: word.offsetHeight + 6};
+    let placed = false;
+    for (let attempt = 0; attempt < 160; attempt++) {
+      const area = {
+        x: Math.round(padding + random() * Math.max(0, width - box.width - padding * 2)),
+        y: Math.round(padding + random() * Math.max(0, height - box.height - padding * 2)),
+        ...box,
+      };
+      if (area.x + box.width > width || area.y + box.height > height || occupied.some(other => overlaps(area, other))) continue;
+      occupied.push(area);
+      word.style.left = area.x + 4 + 'px';
+      word.style.top = area.y + 3 + 'px';
+      placed = true;
+      break;
+    }
+    word.hidden = !placed;
+  }
+}
+
 function wordsStory(profile, compare = false) {
   const block = section('Las palabras que más uso', wordNote);
   if (!profile.words.length) {
@@ -181,13 +219,21 @@ function wordsStory(profile, compare = false) {
   block.append(story);
   let currentProfile;
   let activeIndex = -1;
+  let layoutKey;
   updateWords = () => {
     const availableTop = scopeNav.offsetHeight;
     story.style.setProperty('--scope-height', availableTop + 'px');
     const index = Math.max(0, steps.offsetHeight
       ? Math.min(messages.length - 1, Math.floor((availableTop - story.getBoundingClientRect().top) / (steps.offsetHeight / messages.length)))
       : 0);
-    if (activeIndex === index) return;
+    const nextLayout = stage.clientWidth + ':' + stage.clientHeight;
+    if (activeIndex === index) {
+      if (layoutKey !== nextLayout) {
+        layoutKey = nextLayout;
+        scatterWords(stage, cloud, central);
+      }
+      return;
+    }
     activeIndex = index;
     const message = messages[index];
     stage.dataset.step = message.winner ? 'winner' : String(index);
@@ -195,20 +241,26 @@ function wordsStory(profile, compare = false) {
       currentProfile = message.profile;
       const leading = new Set(currentProfile.words.slice(0, 8).map(([word]) => word));
       cloud.replaceChildren(...currentProfile.words.slice(0, 48)
-        .map(([word], index) => ({word, order: (index * 19) % 53}))
-        .sort((a, b) => a.order - b.order)
-        .map(({word}, index) => {
+        .map(([word], index) => {
           const mark = element('span', word, leading.has(word) ? 'frequent' : '');
-          mark.style.setProperty('--shift-x', ((index * 17 % 23) - 11) + '%');
-          mark.style.setProperty('--shift-y', ((index * 11 % 19) - 9) + 'px');
           mark.style.setProperty('--word-scale', [.86, 1, 1.12, .94, 1.2][index % 5]);
           return mark;
         }));
     }
     const label = element('p', message.label, 'meta');
     label.hidden = !message.label;
-    central.replaceChildren(label, element('strong', message.title), element('p', message.copy));
+    const headline = element('strong', message.title, message.winner ? 'winning-word' : '');
+    central.replaceChildren(label, headline, element('p', message.copy));
+    for (const word of cloud.children) {
+      word.classList.toggle('is-winner', message.winner && word.textContent === message.title);
+    }
+    layoutKey = nextLayout;
+    scatterWords(stage, cloud, central);
   };
+  document.fonts?.ready.then(() => {
+    layoutKey = undefined;
+    if (story.isConnected) refreshWords();
+  });
   return block;
 }
 
@@ -233,40 +285,64 @@ function animateWhenVisible(target, draw) {
   observers.push(observer);
 }
 
-function glass(label, share, seed) {
+const glassDuration = 3250;
+
+function glass(label, share) {
   const card = element('div', null, 'glass-card');
   const scene = element('div', null, 'glass-scene');
   scene.setAttribute('aria-hidden', 'true');
   const vessel = element('div', null, 'glass');
   const letters = element('div', null, 'liquid-letters');
-  const alphabet = 'abecedariopreguntatexto';
-  for (let row = 0; row < 17; row++) {
-    letters.append(element('span', Array.from({length: 17}, (_, col) => alphabet[(col * 5 + row * 7 + seed) % alphabet.length]).join('')));
+  const alphabet = 'abcdefghijklmnñopqrstuvwxyz';
+  const random = (min, max) => min + Math.random() * (max - min);
+  const count = share ? Math.ceil(8 + share * 1.15) : 0;
+  const particles = [];
+  for (let index = 0; index < count; index++) {
+    const glyph = alphabet[Math.floor(random(0, alphabet.length))];
+    const resting = element('span', glyph, 'settled-letter');
+    const falling = element('span', glyph, 'falling');
+    const density = index / Math.max(1, count - 1);
+    const landingX = random(8, 92);
+    const landingY = Math.min(95, 4 + density * 82 + random(0, 9));
+    const turn = random(-185, 185);
+    const scale = random(.76, 1.18);
+    resting.style.left = landingX + '%';
+    resting.style.bottom = landingY + '%';
+    resting.style.transform = 'translate(-50%, 50%) rotate(' + turn + 'deg) scale(' + scale + ')';
+    resting.hidden = true;
+    falling.hidden = true;
+    letters.append(resting);
+    scene.append(falling);
+    const flight = random(470, 840);
+    const arrival = 440 + density * 2750 + random(0, 55);
+    particles.push({falling, resting, landingX, landingY, turn, scale, flight, arrival,
+      startX: Math.min(94, Math.max(6, landingX + random(-30, 30))), spin: random(-400, 400)});
   }
   letters.style.height = '0%';
   vessel.append(letters);
-  const falling = Array.from({length: 10}, (_, index) => {
-    const letter = element('span', alphabet[(index * 3 + seed) % alphabet.length], 'falling');
-    letter.style.left = (16 + (index * 17 % 65)) + '%';
-    scene.append(letter);
-    letter.hidden = true;
-    return letter;
-  });
-  scene.append(vessel);
+  scene.prepend(vessel);
   const value = element('strong', share == null ? 'Sin datos' : '0 %');
-  value.setAttribute('aria-hidden', 'true');
+  value.setAttribute('aria-label', share == null ? 'Sin datos' : percent(share));
   card.append(scene, element('span', label), value);
   return {card, draw(elapsed) {
     if (share == null) return;
-    const progress = Math.min(1, Math.max(0, (elapsed - 320) / 2350));
+    const progress = Math.min(1, Math.max(0, (elapsed - 300) / (glassDuration - 300)));
     const fill = progress * share;
     letters.style.height = fill + '%';
     value.textContent = percent(fill);
-    falling.forEach((letter, index) => {
-      const phase = ((elapsed - index * 75) % 760) / 760;
-      letter.hidden = elapsed >= 2670 || phase < 0 || !share;
-      if (!letter.hidden) letter.style.top = (-27 + phase * (116 - fill * .65)) + '%';
-    });
+    for (const particle of particles) {
+      const {falling, resting, arrival, flight, landingX, landingY, startX, turn, spin, scale} = particle;
+      const phase = (elapsed - arrival + flight) / flight;
+      resting.hidden = phase < 1;
+      falling.hidden = phase < 0 || phase >= 1;
+      if (falling.hidden) continue;
+      const travel = phase * phase;
+      const targetX = 8 + landingX * .84;
+      const targetY = 100 - landingY / 100 * fill * .73;
+      falling.style.left = (startX + (targetX - startX) * phase) + '%';
+      falling.style.top = (-22 + (targetY + 22) * travel) + '%';
+      falling.style.transform = 'translate(-50%, -50%) rotate(' + (turn + spin * (1 - phase)) + 'deg) scale(' + scale + ')';
+    }
   }};
 }
 
@@ -275,12 +351,12 @@ function typesStory(profile) {
   const charts = element('div', null, 'glasses');
   const questionShare = profile.questionShare;
   const textShare = questionShare == null ? null : 100 - questionShare;
-  const displays = [glass('Texto', textShare, 0), glass('Pregunta', questionShare, 6)];
+  const displays = [glass('Texto', textShare), glass('Pregunta', questionShare)];
   charts.append(...displays.map(display => display.card));
   block.append(charts);
   animateWhenVisible(charts, elapsed => {
     displays.forEach(display => display.draw(elapsed));
-    return elapsed >= 2670;
+    return elapsed >= glassDuration;
   });
   return block;
 }

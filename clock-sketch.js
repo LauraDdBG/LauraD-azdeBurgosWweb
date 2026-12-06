@@ -34,7 +34,8 @@ function drawActivityClock(host, totals, peak) {
       const [x, y] = point(274, angle);
       context.textAlign = 'center';
       context.textBaseline = 'middle';
-      context.font = hour === peak ? 'bold 25px Inter, sans-serif' : '17px Inter, sans-serif';
+      context.font = hour === peak ? '700 14px "Mona Sans", sans-serif' : '400 14px "Mona Sans", sans-serif';
+      context.letterSpacing = '-2px';
       context.fillText(two(hour), x, y);
       if (hour === peak && total) {
         context.beginPath();

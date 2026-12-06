@@ -107,7 +107,16 @@ function initClock() {
   const total = sum(overall.activity);
   const center = element('div', null, 'clock-center');
   center.append(element('strong', hourLabel(peak)), element('span', fmt.format(count) + ' mensajes'));
-  get('clock-face').append(center);
+  const ring = element('div', null, 'clock-hours');
+  ring.setAttribute('aria-hidden', 'true');
+  for (const hour of hours) {
+    const angle = (hour / 24 - .25) * 2 * Math.PI;
+    const label = element('span', two(hour), hour === peak ? 'clock-hour is-peak' : 'clock-hour');
+    label.style.left = (50 + 274 / 6 * Math.cos(angle)) + '%';
+    label.style.top = (50 + 274 / 6 * Math.sin(angle)) + '%';
+    ring.append(label);
+  }
+  get('clock-face').append(ring, center);
   drawActivityClock(get('clock-face'), overall.activity, peak);
   get('clock-key').append(...scopes.map(area => legendItem(area.name, area.color)));
   get('clock-summary').textContent = 'Entre las 18:00 y la medianoche envío el ' + percent(evening / total * 100) +

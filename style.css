@@ -130,7 +130,7 @@ th, td { padding: .45em .65em; border-bottom: 1px solid var(--line); }
   white-space: nowrap;
   transition: color 1.05s ease;
 }
-.word-cloud .is-highlighted { color: var(--green); }
+.word-cloud .is-highlighted { color: var(--green); font-weight: var(--heading-weight); }
 .word-center {
   position: relative;
   display: grid;

@@ -13,10 +13,10 @@ const hourLabel = hour => two(hour) + ':00';
 const sum = numbers => numbers.reduce((total, value) => total + value, 0);
 function duration(value) {
   if (value == null) return 'Sin respuestas';
-  if (value <= 60) return fmt.format(value) + ' min';
-  const tenths = Math.round(value * 10);
-  const hours = Math.floor(tenths / 600);
-  const minutes = (tenths % 600) / 10;
+  const roundedMinutes = Math.round(value);
+  if (value <= 60) return fmt.format(roundedMinutes) + ' min';
+  const hours = Math.floor(roundedMinutes / 60);
+  const minutes = roundedMinutes % 60;
   return fmt.format(hours) + (hours === 1 ? ' hora y ' : ' horas y ') + fmt.format(minutes) + ' min';
 }
 const percent = value => fmt.format(value) + ' %';
@@ -235,6 +235,7 @@ function animateWhenVisible(target, draw) {
 }
 
 const glassDuration = 3250;
+const messageColors = {text: '#819873', question: '#264c3d'};
 
 function glass(label, share, breakdown) {
   const card = element('div', null, 'glass-card');
@@ -259,7 +260,7 @@ function glass(label, share, breakdown) {
     const landingY = Math.min(95, (Math.floor(index / columns) + .55) / rows * 100 + random(-2, 2));
     const isQuestion = Math.round((index + 1) * questionCount / count) > Math.round(index * questionCount / count);
     if (breakdown) {
-      const color = isQuestion ? breakdown.color : '#819873';
+      const color = isQuestion ? messageColors.question : messageColors.text;
       resting.style.setProperty('--letter-color', color);
       falling.style.setProperty('--letter-color', color);
     }
@@ -286,8 +287,8 @@ function glass(label, share, breakdown) {
   let textValue, questionValue;
   if (breakdown) {
     const key = element('div', null, 'glass-breakdown');
-    textValue = legendItem('', '#819873');
-    questionValue = legendItem('', breakdown.color);
+    textValue = legendItem('', messageColors.text);
+    questionValue = legendItem('', messageColors.question);
     textValue.append(element('span'));
     questionValue.append(element('span'));
     key.append(textValue, questionValue);
@@ -330,10 +331,7 @@ function typesStory(profile, compare = false) {
   const questionShare = profile.questionShare;
   const textShare = questionShare == null ? null : 100 - questionShare;
   const displays = compare
-    ? scopes.map((area, index) => glass(area.name, 100, {
-      share: profiles.get(area.name).questionShare,
-      color: comparisonColors[index],
-    }))
+    ? scopes.map(area => glass(area.name, 100, {share: profiles.get(area.name).questionShare}))
     : [glass('Texto', textShare), glass('Pregunta', questionShare)];
   charts.append(...displays.map(display => display.card));
   block.append(charts);

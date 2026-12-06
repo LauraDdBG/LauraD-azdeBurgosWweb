@@ -45,7 +45,7 @@ h3, .grid h2, .clock-center strong, .glass-card strong {
 }
 p + p { margin-top: .8em; }
 .meta, .site-header nav, .scope-nav, footer, .clock-center, .clock-hour, .clock-key,
-.scene-nav, .swatches, .glass-card, .liquid-letters, .falling,
+.scene-nav, .swatches, .glass-card, .glass-letters, .falling,
 .track-axis span, .scrubber-instruction, .heat, .heat-key, thead th {
   font-size: var(--label-size);
   letter-spacing: var(--text-spacing);
@@ -72,8 +72,6 @@ main { width: min(100% - clamp(2rem, 10vw, 10rem), 100rem); margin: auto; }
 .clock-hour.is-peak { font-weight: var(--heading-weight); }
 .clock-key { display: flex; flex-wrap: wrap; justify-content: center; gap: .4rem 1rem; }
 .swatch { display: inline-block; width: .75em; height: .75em; margin-right: .4em; border-radius: 50%; background: var(--swatch); }
-.clock-story { border-top: 1px solid var(--line); padding-top: 2rem; max-width: 65ch; }
-.clock-story h2 { margin-bottom: .45em; }
 details { margin-top: 1.5rem; }
 summary { cursor: pointer; }
 .subhead { padding: clamp(3rem, 10vw, 9rem) 0 2rem; border-bottom: 1px solid var(--line); }
@@ -117,28 +115,23 @@ th, td { padding: .45em .65em; border-bottom: 1px solid var(--line); }
 .word-cloud {
   position: absolute;
   inset: 0;
-  color: #435b4c;
+  color: #686f61;
 }
 .word-cloud span {
   position: absolute;
-  font-size: calc(clamp(.76rem, 1.36vw, 1.26rem) * var(--word-scale));
+  font-size: clamp(.76rem, 1.36vw, 1.26rem);
   font-weight: 600;
   line-height: 1.2;
   white-space: nowrap;
-  transition: color .85s ease, background-color .9s ease, box-shadow .9s ease;
+  transition: color 1.05s ease;
 }
-.word-stage[data-step="1"] .word-cloud span:not(.frequent),
-.word-stage[data-step="winner"] .word-cloud span:not(.is-winner) { color: #536959; }
-.word-stage[data-step="1"] .word-cloud .frequent,
-.word-stage[data-step="winner"] .word-cloud .is-winner {
-  color: #264c3d;
-  background: #dce5d8;
-  box-shadow: 0 0 0 .23em #dce5d8;
-  border-radius: .1em;
-}
+.word-cloud .is-highlighted { color: var(--green); }
 .word-center {
   position: relative;
+  display: grid;
+  align-content: center;
   width: min(63%, 42rem);
+  height: min(48%, 17rem);
   text-align: center;
   font: var(--text-size)/1.35 var(--sans);
   background: var(--paper);
@@ -151,12 +144,8 @@ th, td { padding: .45em .65em; border-bottom: 1px solid var(--line); }
   color: var(--green);
   line-height: 1.04;
 }
-.word-center .winning-word {
-  color: #264c3d;
-  font-weight: var(--title-weight);
-}
 @media (prefers-reduced-motion: no-preference) {
-  .word-center .winning-word { animation: reveal-word 1.05s ease-out both; }
+  .word-center .word-highlight { animation: reveal-word 1.05s ease-out both; }
 }
 @keyframes reveal-word {
   from { opacity: .48; transform: translateY(.22em); }
@@ -167,16 +156,15 @@ th, td { padding: .45em .65em; border-bottom: 1px solid var(--line); }
 .glass-card { width: min(36%, 10rem); text-align: center; }
 .glass-scene { position: relative; height: 12rem; margin-bottom: .5rem; }
 .glass { position: absolute; inset: 27% 8% 0; border: 2px solid var(--green); border-top: 0; border-radius: 0 0 25% 25%; overflow: hidden; }
-.liquid-letters {
+.glass-letters {
   position: absolute;
   bottom: 0;
   width: 100%;
   overflow: hidden;
-  background: #dce5d8;
 }
 .settled-letter, .falling {
   position: absolute;
-  font-size: var(--label-size);
+  font-size: 18px;
   font-weight: var(--heading-weight);
   line-height: 1;
   color: var(--green);

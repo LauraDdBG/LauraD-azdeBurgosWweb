@@ -101,10 +101,7 @@ function legendItem(name, color) {
 
 function initClock() {
   const peak = overall.activity.indexOf(Math.max(...overall.activity));
-  const busiest = [...scopes].sort((a, b) => profiles.get(b.name).activity[peak] - profiles.get(a.name).activity[peak])[0];
   const count = overall.activity[peak];
-  const evening = sum(overall.activity.slice(18));
-  const total = sum(overall.activity);
   const center = element('div', null, 'clock-center');
   center.append(element('strong', hourLabel(peak)), element('span', fmt.format(count) + ' mensajes'));
   const ring = element('div', null, 'clock-hours');
@@ -119,10 +116,6 @@ function initClock() {
   get('clock-face').append(ring, center);
   drawActivityClock(get('clock-face'), overall.activity, peak);
   get('clock-key').append(...scopes.map(area => legendItem(area.name, area.color)));
-  get('clock-summary').textContent = 'Entre las 18:00 y la medianoche envío el ' + percent(evening / total * 100) +
-    ' de mis mensajes. Mi hora más activa empieza a las ' + hourLabel(peak) + ', con ' + fmt.format(count) +
-    ' mensajes. En esa hora, ' + busiest.name.toLowerCase() + ' aporta el mayor volumen.';
-  get('clock-note').textContent = 'Cada sector representa una hora. El área de cada tramo de color indica cuántos mensajes propios envié en ese ámbito. El reloj reúne los nueve chats.';
 
 }
 
@@ -136,6 +129,14 @@ const wordNote = 'Frecuencias calculadas sobre el vocabulario común en castella
 const typeNote = 'Texto reúne texto simple, texto con emoji y mensajes con enlace. El porcentaje se calcula sobre Texto y Pregunta. Se excluyen los registros omitidos y los mensajes con solo emojis o signos.';
 const delayNote = 'Media desde un mensaje recibido hasta el siguiente si lo envié yo. La hora corresponde al momento en que respondí. Las pausas también pueden incluir tiempo fuera de WhatsApp.';
 const weekNote = 'Cada casilla cuenta únicamente los mensajes que envié, agrupados por día y hora. La escala es la misma en todos los ámbitos.';
+
+const sharedCloudWords = [...new Set(
+  [overall, ...profiles.values()].flatMap(profile => profile.words.slice(0, 8).map(([word]) => word))
+)];
+for (const [word] of overall.words) {
+  if (sharedCloudWords.length >= 48) break;
+  if (!sharedCloudWords.includes(word)) sharedCloudWords.push(word);
+}
 
 function scatterWords(stage, cloud, central) {
   const width = stage.clientWidth;
@@ -185,21 +186,23 @@ function wordsStory(profile, compare = false) {
   const stage = element('div', null, 'word-stage');
   const cloud = element('div', null, 'word-cloud');
   cloud.setAttribute('aria-hidden', 'true');
+  cloud.append(...sharedCloudWords.map(word => element('span', word)));
   const central = element('div', null, 'word-center');
   const steps = element('div', null, 'word-steps');
   const messages = [];
   const top = profile.words.slice(0, 8);
-  const overallWinner = profile.words[0];
+  const leading = new Set(top.map(([word]) => word));
+  const [overallWinner] = overall.words[0];
   messages.push(
-    {profile, label: compare ? 'Todos los ámbitos' : '', title: fmt.format(profile.wordTotal) + ' apariciones',
+    {label: compare ? 'Todos los ámbitos' : '', title: fmt.format(profile.wordTotal) + ' apariciones',
       copy: 'de ' + fmt.format(profile.words.length) + ' palabras distintas en el vocabulario registrado.'},
-    {profile, label: compare ? 'Todos los ámbitos' : '', title: percent(sum(top.map(([, count]) => count)) / profile.wordTotal * 100),
+    {label: compare ? 'Todos los ámbitos' : '', title: percent(sum(top.map(([, count]) => count)) / profile.wordTotal * 100),
       copy: 'de las apariciones se concentra en ' + top.map(([word]) => word).join(', ') + '.'},
     winnerMessage(profile, compare ? 'La palabra más usada en general' : 'La palabra más usada')
   );
   if (compare) {
     for (const area of scopes) {
-      messages.push(winnerMessage(profiles.get(area.name), area.name, overallWinner[0]));
+      messages.push(winnerMessage(profiles.get(area.name), area.name, overallWinner));
     }
   }
 
@@ -208,7 +211,7 @@ function wordsStory(profile, compare = false) {
     const comparison = generalWord == null ? '' : word === generalWord
       ? ' También es la primera en el conjunto.'
       : ' En el conjunto, la primera es «' + generalWord + '».';
-    return {profile: current, label, title: word, winner: true,
+    return {label, title: word, winner: true,
       copy: fmt.format(count) + ' apariciones · ' + percent(count / current.wordTotal * 100) + ' del vocabulario registrado.' + comparison};
   }
 
@@ -217,7 +220,6 @@ function wordsStory(profile, compare = false) {
   stage.append(cloud, central);
   story.append(stage, steps);
   block.append(story);
-  let currentProfile;
   let activeIndex = -1;
   let layoutKey;
   updateWords = () => {
@@ -227,35 +229,22 @@ function wordsStory(profile, compare = false) {
       ? Math.min(messages.length - 1, Math.floor((availableTop - story.getBoundingClientRect().top) / (steps.offsetHeight / messages.length)))
       : 0);
     const nextLayout = stage.clientWidth + ':' + stage.clientHeight;
-    if (activeIndex === index) {
-      if (layoutKey !== nextLayout) {
-        layoutKey = nextLayout;
-        scatterWords(stage, cloud, central);
+    if (activeIndex !== index) {
+      activeIndex = index;
+      const message = messages[index];
+      const label = element('p', message.label, 'meta');
+      label.hidden = !message.label;
+      const headline = element('strong', message.title, index ? 'word-highlight' : '');
+      central.replaceChildren(label, headline, element('p', message.copy));
+      for (const word of cloud.children) {
+        const highlighted = message.winner ? word.textContent === message.title : index === 1 && leading.has(word.textContent);
+        word.classList.toggle('is-highlighted', highlighted);
       }
-      return;
     }
-    activeIndex = index;
-    const message = messages[index];
-    stage.dataset.step = message.winner ? 'winner' : String(index);
-    if (currentProfile !== message.profile) {
-      currentProfile = message.profile;
-      const leading = new Set(currentProfile.words.slice(0, 8).map(([word]) => word));
-      cloud.replaceChildren(...currentProfile.words.slice(0, 48)
-        .map(([word], index) => {
-          const mark = element('span', word, leading.has(word) ? 'frequent' : '');
-          mark.style.setProperty('--word-scale', [.86, 1, 1.12, .94, 1.2][index % 5]);
-          return mark;
-        }));
+    if (layoutKey !== nextLayout) {
+      layoutKey = nextLayout;
+      scatterWords(stage, cloud, central);
     }
-    const label = element('p', message.label, 'meta');
-    label.hidden = !message.label;
-    const headline = element('strong', message.title, message.winner ? 'winning-word' : '');
-    central.replaceChildren(label, headline, element('p', message.copy));
-    for (const word of cloud.children) {
-      word.classList.toggle('is-winner', message.winner && word.textContent === message.title);
-    }
-    layoutKey = nextLayout;
-    scatterWords(stage, cloud, central);
   };
   document.fonts?.ready.then(() => {
     layoutKey = undefined;
@@ -292,7 +281,7 @@ function glass(label, share) {
   const scene = element('div', null, 'glass-scene');
   scene.setAttribute('aria-hidden', 'true');
   const vessel = element('div', null, 'glass');
-  const letters = element('div', null, 'liquid-letters');
+  const letters = element('div', null, 'glass-letters');
   const alphabet = 'abcdefghijklmnñopqrstuvwxyz';
   const random = (min, max) => min + Math.random() * (max - min);
   const count = share ? Math.ceil(8 + share * 1.15) : 0;

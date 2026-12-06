@@ -11,7 +11,14 @@ const fmt = new Intl.NumberFormat('es-ES', {maximumFractionDigits: 1});
 const two = n => String(n).padStart(2, '0');
 const hourLabel = hour => two(hour) + ':00';
 const sum = numbers => numbers.reduce((total, value) => total + value, 0);
-const duration = value => value == null ? 'Sin respuestas' : fmt.format(value) + ' min';
+function duration(value) {
+  if (value == null) return 'Sin respuestas';
+  if (value <= 60) return fmt.format(value) + ' min';
+  const tenths = Math.round(value * 10);
+  const hours = Math.floor(tenths / 600);
+  const minutes = (tenths % 600) / 10;
+  return fmt.format(hours) + (hours === 1 ? ' hora y ' : ' horas y ') + fmt.format(minutes) + ' min';
+}
 const percent = value => fmt.format(value) + ' %';
 const get = id => document.getElementById(id);
 
@@ -130,50 +137,39 @@ const typeNote = 'Texto reúne texto simple, texto con emoji y mensajes con enla
 const delayNote = 'Media desde un mensaje recibido hasta el siguiente si lo envié yo. La hora corresponde al momento en que respondí. Las pausas también pueden incluir tiempo fuera de WhatsApp.';
 const weekNote = 'Cada casilla cuenta únicamente los mensajes que envié, agrupados por día y hora. La escala es la misma en todos los ámbitos.';
 
-const sharedCloudWords = [...new Set(
+const referenceCloudWords = [
+  'no', 'puedo', 'menos', 'mejor', 'hora', 'qué', 'puedes', 'familia',
+  'casa', 'creo', 'igual', 'más', 'estamos', 'poco', 'porque', 'también',
+  'vale', 'pero', 'mañana', 'quieres',
+  'mucho', 'algo', 'quiero', 'tarde',
+  'entonces', 'digo', 'cuando', 'vamos', 'aquí', 'estás', 'tengo', 'alguien',
+  'todo', 'nadie', 'así', 'día', 'cómo', 'ahora', 'hoy', 'trabajo',
+];
+const highlightedCloudWords = new Set(
   [overall, ...profiles.values()].flatMap(profile => profile.words.slice(0, 8).map(([word]) => word))
-)];
-for (const [word] of overall.words) {
-  if (sharedCloudWords.length >= 48) break;
-  if (!sharedCloudWords.includes(word)) sharedCloudWords.push(word);
+);
+const recordedWords = new Set(overall.words.map(([word]) => word));
+const extraCloudWords = [...new Set([...highlightedCloudWords, ...recordedWords])]
+  .filter(word => !referenceCloudWords.includes(word));
+const sharedCloudWords = referenceCloudWords.map(word => recordedWords.has(word) ? word : extraCloudWords.shift());
+for (const word of highlightedCloudWords) {
+  if (sharedCloudWords.includes(word)) continue;
+  const slot = sharedCloudWords.findLastIndex(term => !highlightedCloudWords.has(term));
+  if (slot >= 0) sharedCloudWords[slot] = word;
 }
 
-function scatterWords(stage, cloud, central) {
-  const width = stage.clientWidth;
-  const height = stage.clientHeight;
-  if (!width || !height) return;
-  const padding = 12;
-  const protectedArea = {
-    x: central.offsetLeft - 15, y: central.offsetTop - 15,
-    width: central.offsetWidth + 30, height: central.offsetHeight + 30,
-  };
-  const occupied = [protectedArea];
-  let seed = 113;
-  const random = () => {
-    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
-    return seed / 4294967296;
-  };
-  const overlaps = (a, b) => a.x < b.x + b.width && a.x + a.width > b.x &&
-    a.y < b.y + b.height && a.y + a.height > b.y;
-  for (const word of cloud.children) {
-    word.hidden = false;
-    const box = {width: word.offsetWidth + 8, height: word.offsetHeight + 6};
-    let placed = false;
-    for (let attempt = 0; attempt < 160; attempt++) {
-      const area = {
-        x: Math.round(padding + random() * Math.max(0, width - box.width - padding * 2)),
-        y: Math.round(padding + random() * Math.max(0, height - box.height - padding * 2)),
-        ...box,
-      };
-      if (area.x + box.width > width || area.y + box.height > height || occupied.some(other => overlaps(area, other))) continue;
-      occupied.push(area);
-      word.style.left = area.x + 4 + 'px';
-      word.style.top = area.y + 3 + 'px';
-      placed = true;
-      break;
-    }
-    word.hidden = !placed;
-  }
+function cloudLabel(word, index) {
+  const mark = element('span', word);
+  const outerRow = index < 16 ? index : index - 8;
+  const row = index < 16 ? 1 + Math.floor(outerRow / 8)
+    : index < 24 ? 3 + Math.floor((index - 16) / 4) : 5 + Math.floor((index - 24) / 8);
+  const sideColumns = [1, 2, 7, 8];
+  const column = index >= 16 && index < 24 ? sideColumns[(index - 16) % 4] : 1 + outerRow % 8;
+  mark.style.setProperty('--cloud-row', row);
+  mark.style.setProperty('--cloud-column', column);
+  mark.style.setProperty('--cloud-row-small', Math.floor(index / 5) + (index < 20 ? 1 : 2));
+  mark.style.setProperty('--cloud-column-small', index % 5 + 1);
+  return mark;
 }
 
 function wordsStory(profile, compare = false) {
@@ -186,7 +182,7 @@ function wordsStory(profile, compare = false) {
   const stage = element('div', null, 'word-stage');
   const cloud = element('div', null, 'word-cloud');
   cloud.setAttribute('aria-hidden', 'true');
-  cloud.append(...sharedCloudWords.map(word => element('span', word)));
+  cloud.append(...sharedCloudWords.map(cloudLabel));
   const central = element('div', null, 'word-center');
   const steps = element('div', null, 'word-steps');
   const messages = [];
@@ -221,14 +217,12 @@ function wordsStory(profile, compare = false) {
   story.append(stage, steps);
   block.append(story);
   let activeIndex = -1;
-  let layoutKey;
   updateWords = () => {
     const availableTop = scopeNav.offsetHeight;
     story.style.setProperty('--scope-height', availableTop + 'px');
     const index = Math.max(0, steps.offsetHeight
       ? Math.min(messages.length - 1, Math.floor((availableTop - story.getBoundingClientRect().top) / (steps.offsetHeight / messages.length)))
       : 0);
-    const nextLayout = stage.clientWidth + ':' + stage.clientHeight;
     if (activeIndex !== index) {
       activeIndex = index;
       const message = messages[index];
@@ -241,15 +235,7 @@ function wordsStory(profile, compare = false) {
         word.classList.toggle('is-highlighted', highlighted);
       }
     }
-    if (layoutKey !== nextLayout) {
-      layoutKey = nextLayout;
-      scatterWords(stage, cloud, central);
-    }
   };
-  document.fonts?.ready.then(() => {
-    layoutKey = undefined;
-    if (story.isConnected) refreshWords();
-  });
   return block;
 }
 

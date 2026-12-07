@@ -53,162 +53,98 @@ function activityImage(kind) {
   c.scale(2, 2);
   c.lineCap = 'round';
   c.lineJoin = 'round';
-  const ink = '#192326', forest = '#0b9b81', moss = '#ec6f59', mint = '#d6ece6';
-  const ochre = '#ffc732', skin = '#fff9ed', light = '#fffdf7';
-  const blue = '#49b4dc';
 
-  function shape(points, fill, width = 0, stroke = ink) {
-    c.beginPath();
-    points.forEach(([x, y], index) => index ? c.lineTo(x, y) : c.moveTo(x, y));
-    if (fill) {
-      c.closePath();
-      c.fillStyle = fill;
-      c.fill();
-    }
-    if (width) {
-      c.lineWidth = width;
-      c.strokeStyle = stroke;
-      c.stroke();
-    }
+  const ink = '#171a18';
+  const green = '#345447';
+  const paper = '#fffaf0';
+
+  function stroke(path, color = ink, width = 2.2) {
+    c.strokeStyle = color;
+    c.lineWidth = width;
+    c.stroke(new Path2D(path));
   }
 
-  function box(x, y, w, h, r, color, outline) {
+  function fill(path, color, outline = true) {
+    c.fillStyle = color;
+    c.fill(new Path2D(path));
+    if (outline) stroke(path);
+  }
+
+  function oval(x, y, rx, ry, color, outline = false) {
     c.beginPath();
-    c.roundRect(x, y, w, h, r);
+    c.ellipse(x, y, rx, ry, 0, 0, 2 * Math.PI);
     c.fillStyle = color;
     c.fill();
     if (outline) {
-      c.strokeStyle = outline;
-      c.lineWidth = 1.5;
+      c.strokeStyle = ink;
+      c.lineWidth = 2.1;
       c.stroke();
     }
   }
 
-  function oval(x, y, w, h, color, outline) {
-    c.beginPath();
-    c.ellipse(x, y, w, h, 0, 0, 2 * Math.PI);
-    c.fillStyle = color;
-    c.fill();
-    if (outline) {
-      c.strokeStyle = outline;
-      c.lineWidth = 1.45;
-      c.stroke();
-    }
-  }
-
-  function person(x, y, size, accent, pose = 'stand', lead = false) {
+  function figure(x, y, size, hair = 'bun', mirrored = false) {
     c.save();
     c.translate(x, y);
-    c.scale(size, size);
-    const seated = pose === 'sit';
-    if (lead) {
-      c.beginPath();
-      c.moveTo(-6, -8);
-      c.bezierCurveTo(-20, -14, -25, -5, -24, 12);
-      c.bezierCurveTo(-19, 12, -16, 11, -11, 8);
-      c.bezierCurveTo(-14, 1, -9, -3, -6, -3);
-      c.fillStyle = ink;
-      c.fill();
+    c.scale(mirrored ? -size : size, size);
+    if (hair === 'bun') oval(-12, -9, 8, 8, ink);
+    if (hair === 'pony') {
+      fill('M-8 -8C-23 -17 -28 -7 -28 6C-25 9 -20 9 -17 6C-18 -1 -14 -5 -8 -4Z', ink, false);
     }
-    const trousers = seated
-      ? [[-7, 33], [8, 33], [22, 42], [18, 58], [11, 58], [13, 46], [4, 45], [5, 58], [-2, 58], [-4, 43]]
-      : [[-8, 32], [8, 32], [9, 44], [13, 57], [6, 59], [1, 45], [-3, 58], [-10, 58], [-7, 43]];
-    shape(trousers, ink, 1.3);
-    const foot = seated ? 12 : 7;
-    shape([[foot, 57], [foot + 6, 57], [foot + 9, 60], [foot, 60]], light, 1.25);
-    shape([[-9, 57], [-3, 57], [0, 60], [-9, 60]], light, 1.25);
-
-    const leftArm = pose === 'raise' ? [[-7, 17], [-16, 12], [-19, 1]] : [[-7, 17], [-13, 26], [-6, 30]];
-    const rightArm = pose === 'raise' ? [[7, 17], [17, 13], [22, 4]]
-      : seated ? [[7, 17], [14, 24], [24, 24]] : [[7, 17], [13, 25], [22, 21]];
-    for (const arm of [leftArm, rightArm]) {
-      shape(arm, null, 8, ink);
-      shape(arm, null, 5.2, light);
-      const [handX, handY] = arm.at(-1);
-      oval(handX, handY, 2.8, 2.7, skin, ink);
-    }
-    shape([[-8, 13], [-3, 11], [5, 11], [9, 14], [9, 34], [2, 36], [-8, 34]], light, 1.6);
-    box(-3, 6, 6, 8, 1, skin, ink);
-    shape([[-4, 12], [0, 16], [6, 12], [4, 19], [0, 16], [-2, 19]], light, 1.1);
-    shape([[0, 16], [3, 17], [5, 26], [2, 29], [-.3, 25]], accent, .9);
-    oval(0, 0, 10.1, 11.6, skin, ink);
-    shape([[-10, 1], [-10, -6], [-6, -10], [0, -12], [6, -10], [10, -6], [10, -3],
-      [5, -4], [1, -8], [-3, -3], [-7, -1], [-7, 3]], ink, 1);
-    oval(-7, 3.2, 2.1, 2.5, skin, ink);
-    oval(1.6, 1.8, .8, 1.1, ink);
-    oval(6, 1.4, .75, 1, ink);
-    shape([[5, 3], [6, 4.7], [4.6, 5]], null, .8);
-    shape([[1.5, 7], [3.7, 8.3], [6, 7.1]], null, 1);
+    fill('M-10 14C-29 17 -38 33 -39 53L-37 60Q-8 64 25 60L29 37Q26 19 10 16L7 9Z', paper);
+    fill('M-10 -10C0 -17 12 -11 14 -1L15 5L12 7Q11 15 3 15L5 20Q-2 23 -10 18L-9 12Q-15 6 -14 -1Z', paper);
+    fill('M-15 3C-24 -9 -12 -18 1 -16Q12 -15 14 -7C6 -11 4 -7 0 -2Q-4 3 -8 3Q-12 0 -12 7L-9 12Q-14 9 -15 3Z', ink, false);
+    stroke('M9 0q1 2 0 3M5 10q3 2 6 0', ink, 1.15);
+    stroke('M-22 35q-4 9 -3 15M18 29q3 4 4 8', ink, 1.6);
     c.restore();
   }
 
-  shape([[15, 99], [160, 99]], null, 1.5);
   if (kind === 'study') {
-    box(86, 12, 72, 39, 3, blue, ink);
-    shape([[93, 26], [116, 26]], null, 2, mint);
-    shape([[93, 34], [110, 34]], null, 2, mint);
-    shape([[128, 24], [133, 31], [147, 20]], null, 2, mint);
-    shape([[96, 51], [96, 62]], null, 2, moss);
-    shape([[148, 51], [148, 62]], null, 2, moss);
-    box(37, 73, 28, 8, 2, forest, ink);
-    shape([[41, 79], [41, 96]], null, 3, ink);
-    person(58, 34, 1, forest, 'sit', true);
-    shape([[59, 66], [56, 95]], null, 4, ink);
-    shape([[113, 66], [116, 95]], null, 4, ink);
-    shape([[51, 60], [110, 60], [119, 68], [58, 68]], ochre, 1.6);
-    shape([[71, 58], [83, 55], [93, 59], [82, 63]], light, 1, ink);
-    shape([[82, 57], [82, 62]], null, 1, ink);
+    figure(66, 36, 1.12, 'bun');
+    fill('M101 12H157Q161 12 161 17V51Q161 55 157 55H101Q97 55 97 51V17Q97 12 101 12Z', paper);
+    stroke('M108 25h23m-23 10h13m15 -2 5 5 11 -14', green, 2.6);
+    fill('M74 80Q86 73 97 78Q108 73 124 76L132 92Q113 90 98 97Q86 92 70 95Z', green);
+    stroke('M97 80v14m-17 -11 11 1m13 -1 13 -2', paper, 1.7);
+    fill('M43 69C42 76 43 84 54 87L78 86Q84 86 84 82L78 78L61 78L57 70', paper);
+    stroke('M78 80l11 -14', ink, 2.5);
+    stroke('M19 97h135');
   } else if (kind === 'work') {
-    shape([[108, 27], [108, 95]], null, 3, moss);
-    shape([[155, 27], [155, 95]], null, 3, moss);
-    shape([[108, 32], [155, 32], [155, 59], [108, 59]], null, 1.5, ink);
-    for (let x = 115; x < 155; x += 8) shape([[x, 32], [x, 59]], null, .8, ink);
-    for (let y = 39; y < 59; y += 7) shape([[108, y], [155, y]], null, .8, ink);
-    person(60, 33, 1.1, blue, 'raise', true);
-    oval(87, 21, 12, 12, ochre, ink);
-    shape([[78, 16], [84, 18], [88, 24], [89, 32]], null, 1.3, light);
-    shape([[84, 18], [89, 14], [96, 15]], null, 1.3, light);
-    shape([[88, 24], [94, 24], [98, 21]], null, 1.3, light);
+    figure(68, 34, 1.08, 'pony');
+    fill('M47 61Q37 60 33 53L28 38Q21 36 22 30L23 24Q25 23 27 28L30 26Q33 28 34 36L41 49L52 52', paper);
+    fill('M87 64Q102 61 108 49L113 41Q113 35 118 35L122 37Q124 41 119 45L114 58Q104 71 91 74', paper);
+    oval(126, 28, 17, 17, green, true);
+    stroke('M113 20Q126 20 130 44M121 23Q129 12 137 16M127 31Q136 33 142 28', paper, 1.55);
+    stroke('M25 14l-3 -5m10 3V6m5 9 4 -5', green, 2.2);
+    stroke('M30 98h111m2 -39v39m19 -39v39m-19 -34h19m-19 8h19m-19 8h19', ink, 1.5);
+    stroke('M43 98q27 3 58 0');
   } else if (kind === 'rest') {
-    box(28, 49, 7, 44, 2, ink);
-    box(30, 71, 120, 17, 5, light, ink);
-    box(40, 59, 34, 14, 6, light, ink);
-    oval(54, 59, 6, 8, ink);
-    oval(61, 58, 12, 10, ink);
-    oval(65, 61, 9.5, 7.4, skin, ink);
-    shape([[56, 59], [57, 52], [62, 49], [68, 51], [72, 57], [65, 55], [61, 59]], ink);
-    shape([[63, 62], [65, 64], [68, 62]], null, 1);
-    box(72, 55, 76, 22, 8, blue, ink);
-    shape([[76, 61], [76, 75]], null, 2, mint);
-    shape([[37, 86], [37, 96]], null, 5, ink);
-    shape([[143, 86], [143, 96]], null, 5, ink);
-    oval(130, 23, 12, 12, ochre, ink);
-    oval(135, 19, 10, 9, light);
-    shape([[146, 34], [146, 41]], null, 1, ochre);
-    shape([[143, 37.5], [149, 37.5]], null, 1, ochre);
+    fill('M20 53Q25 50 30 55V88H155V96H20Z', paper);
+    fill('M23 74Q23 63 48 61Q65 62 68 75Z', paper);
+    fill('M54 72C40 70 38 55 45 49C54 41 68 46 72 56L75 59Q73 68 65 70Z', paper);
+    fill('M40 58C35 49 43 42 51 42Q63 43 68 47L59 49L54 57Q45 57 43 64Z', ink, false);
+    oval(35, 54, 6, 6, ink);
+    stroke('M61 58q3 3 6 0m-5 7 4 1', ink, 1.2);
+    fill('M69 70Q79 55 107 57L132 65Q148 66 155 79V88H63Z', green);
+    stroke('M79 67Q75 77 76 84M99 62q19 0 31 7', paper, 1.6);
+    stroke('M24 96v5m125 -5v5');
+    fill('M119 14Q107 25 120 33Q132 38 138 25Q127 28 124 22Q122 17 124 12Z', green, false);
+    stroke('M148 17v9m-4.5 -4.5h9', green, 1.65);
   } else if (kind === 'play') {
-    shape([[28, 23], [148, 23]], null, 1.5, moss);
-    for (let x = 29; x < 140; x += 21) {
-      shape([[x, 24], [x + 15, 24], [x + 7, 34]], x % 2 ? moss : ochre, 1.1);
-    }
-    person(84, 36, .96, forest, 'raise', true);
-    person(42, 59, .58, ochre, 'raise');
-    person(130, 57, .61, blue, 'raise');
-    oval(108, 86, 6, 6, ochre, ink);
-    box(60, 89, 8, 8, 2, moss, ink);
-    shape([[114, 97], [123, 87], [128, 97]], ochre, 1.1);
+    figure(119, 60, .65, 'short', true);
+    figure(66, 33, 1.03, 'pony');
+    figure(37, 68, .59, 'bun');
+    fill('M85 62H98C95 55 108 54 108 62H119V73C128 69 130 83 119 83V93H108C110 84 97 84 98 93H85Z', green);
+    fill('M60 66Q57 69 60 74L77 78Q86 79 90 71Q90 68 87 69L78 72L67 65', paper);
+    stroke('M36 103h112m-33 -67 4 -7m4 11 7 -2m-13 -6v-8', green, 1.7);
   } else if (kind === 'meeting') {
-    person(46, 39, .77, moss, 'sit');
-    person(84, 29, .87, forest, 'sit', true);
-    person(126, 40, .78, blue, 'sit');
-    shape([[37, 70], [132, 70], [141, 81], [46, 81]], ochre, 1.5);
-    shape([[48, 80], [46, 99]], null, 3, ink);
-    shape([[133, 80], [135, 99]], null, 3, ink);
-    shape([[67, 72], [85, 72], [90, 77], [72, 77]], light);
-    shape([[103, 72], [115, 72], [118, 76], [106, 76]], mint);
-    box(110, 9, 31, 14, 5, mint, ink);
-    shape([[120, 20], [116, 29], [126, 22]], mint, 1);
-    for (let x = 119; x <= 133; x += 7) oval(x, 16, 1, 1, forest);
+    figure(47, 43, .76, 'short');
+    figure(91, 36, .86, 'bun');
+    figure(135, 44, .75, 'pony', true);
+    fill('M26 83Q55 74 87 76Q125 75 153 85L145 100H31Z', paper);
+    fill('M71 83L94 81L104 92L80 96Z', green);
+    stroke('M82 88l11 -1m-8 4 11 -1', paper, 1.25);
+    stroke('M46 89l13 -2m62 1 11 3');
+    fill('M109 9Q109 5 114 5H144Q151 5 151 11V19Q151 25 144 25H128L120 31L121 25H114Q109 25 109 20Z', green, false);
+    for (let x = 119; x <= 141; x += 11) oval(x, 15, 1.45, 1.45, paper);
   }
   return canvas;
 }

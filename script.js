@@ -1,9 +1,9 @@
 const scopes = [
-  {name: 'Trabajo', slug: 'trabajo', color: '#275A47'},
-  {name: 'Universidad', slug: 'universidad', color: '#275F8A'},
-  {name: 'Familia', slug: 'familia', color: '#824776'},
-  {name: 'Voluntariado', slug: 'voluntariado', color: '#936115'},
-  {name: 'Amistades', slug: 'amistades', color: '#A04636'},
+  {name: 'Trabajo', slug: 'trabajo', color: '#264c3d'},
+  {name: 'Universidad', slug: 'universidad', color: '#4d765d'},
+  {name: 'Familia', slug: 'familia', color: '#718d59'},
+  {name: 'Voluntariado', slug: 'voluntariado', color: '#9da867'},
+  {name: 'Amistades', slug: 'amistades', color: '#b2c7a2'},
 ];
 const hours = Array.from({length: 24}, (_, hour) => hour);
 const days = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];

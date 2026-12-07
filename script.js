@@ -109,7 +109,6 @@ function section(title, description) {
 const wordNote = 'Frecuencias calculadas sobre el vocabulario común en castellano y catalán que se conservó en los datos.';
 const typeNote = 'Texto reúne texto simple, texto con emoji y mensajes con enlace. El porcentaje se calcula sobre Texto y Pregunta. Se excluyen los registros omitidos y los mensajes con solo emojis o signos.';
 const delayNote = 'Media desde un mensaje recibido hasta el siguiente si lo envié yo. La hora corresponde al momento en que respondí. Las pausas también pueden incluir tiempo fuera de WhatsApp.';
-const weekNote = 'Cada casilla cuenta únicamente los mensajes que envié, agrupados por día y hora. La escala es la misma en todos los ámbitos.';
 
 const referenceCloudWords = [
   'no', 'puedo', 'menos', 'mejor', 'hora', 'qué', 'puedes', 'familia',
@@ -456,59 +455,6 @@ function delayStory(profile, compare = false) {
   });
   return block;
 }
-const heatBands = [
-  {limit: 0, label: '0', color: '#e8dfcd'},
-  {limit: 5, label: '1–5', color: '#d8e4d0'},
-  {limit: 15, label: '6–15', color: '#acbf9f'},
-  {limit: 30, label: '16–30', color: '#759772'},
-  {limit: 60, label: '31–60', color: '#537957'},
-  {limit: Infinity, label: '61 o más', color: '#345447'},
-];
-
-function heatLegend() {
-  const key = element('div', null, 'heat-key');
-  key.append(element('strong', 'Mensajes propios por casilla'), ...heatBands.map(band => legendItem(band.label, band.color)));
-  return key;
-}
-
-function heatGrid(profile, name) {
-  const wrap = element('div', null, 'heat-wrap');
-  wrap.tabIndex = 0;
-  wrap.setAttribute('role', 'region');
-  wrap.setAttribute('aria-label', 'Cuadrícula semanal · ' + name);
-  const grid = element('div', null, 'heat');
-  grid.setAttribute('role', 'table');
-  for (let day = -1; day < days.length; day++) {
-    const row = element('div');
-    row.className = 'heat-row';
-    row.setAttribute('role', 'row');
-    const label = element('span', days[day] ?? 'Día');
-    label.setAttribute('role', day === -1 ? 'columnheader' : 'rowheader');
-    row.append(label);
-    for (const hour of hours) {
-      const count = profile.weekly[day]?.[hour];
-      const cell = element('span', day === -1 ? two(hour) : null, day === -1 ? '' : 'heat-cell');
-      cell.setAttribute('role', day === -1 ? 'columnheader' : 'cell');
-      if (day >= 0) {
-        const band = heatBands.find(entry => count <= entry.limit);
-        cell.style.setProperty('--cell', band.color);
-        const cellLabel = days[day] + ' ' + hourLabel(hour) + ' · ' + count + ' mensajes';
-        cell.setAttribute('aria-label', cellLabel);
-      }
-      row.append(cell);
-    }
-    grid.append(row);
-  }
-  wrap.append(grid);
-  return wrap;
-}
-
-function weekStory(profile, name) {
-  const block = section('Cómo cambia mi semana', weekNote);
-  block.append(heatLegend(), heatGrid(profile, name));
-  return block;
-}
-
 function conclusion(label) {
   return element('p', label, 'conclusion');
 }
@@ -529,18 +475,7 @@ function compareStories() {
 
   const delays = delayStory(overall, true);
 
-  const week = section('Cómo cambia mi semana', weekNote);
-  week.append(heatLegend());
-  const heat = element('div', null, 'comparison-heat');
-  for (const area of scopes) {
-    heat.append(element('h3', area.name), heatGrid(profiles.get(area.name), area.name));
-  }
-  const busiestDay = overall.weekly.map(sum).indexOf(Math.max(...overall.weekly.map(sum)));
-  const fullDays = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo'];
-  const top = bestArea(profile => sum(profile.weekly[busiestDay]));
-  week.append(heat, conclusion('El ' + fullDays[busiestDay] + ' reúne el mayor volumen de mensajes propios (' +
-    fmt.format(sum(overall.weekly[busiestDay])) + '). ' + top.name + ' es el ámbito con más mensajes ese día, con ' +
-    fmt.format(sum(profiles.get(top.name).weekly[busiestDay])) + ' mensajes.'));
+  const week = weekStory(overall, true);
   return [words, types, delays, week];
 }
 
@@ -570,12 +505,13 @@ function scopeAt(area) {
   observers = [];
   animationVersion++;
   updateWords = undefined;
+  updateWeek = undefined;
   const profile = area ? profiles.get(area.name) : overall;
   get('scope-title').textContent = area?.name ?? 'Todo';
   get('scope-note').textContent = fmt.format(sum(profile.activity)) + ' mensajes propios · ' +
     profile.chatCount + (profile.chatCount === 1 ? ' conversación' : ' conversaciones');
   dataStory.replaceChildren(...(area ? [
-    wordsStory(profile), typesStory(profile), delayStory(profile), weekStory(profile, area.name),
+    wordsStory(profile), typesStory(profile), delayStory(profile), weekStory(profile),
   ] : compareStories()));
   for (const link of scopeLinks) {
     if (link.hash === '#datos' + (area ? '/' + area.slug : '')) link.setAttribute('aria-current', 'page');
@@ -609,7 +545,10 @@ function route() {
     window.scrollTo(0, 0);
     if (hadPage && pageChanged) get(page === 'datos' ? 'datos-page' : page).querySelector('h1').focus({preventScroll: true});
   }
-  if (page === 'datos') updateWords?.();
+  if (page === 'datos') {
+    updateWords?.();
+    updateWeek?.();
+  }
 }
 
 for (const button of document.querySelectorAll('[data-scene]')) {
@@ -621,18 +560,21 @@ for (const button of document.querySelectorAll('[data-scene]')) {
     }
   });
 }
-function refreshWords() {
-  if (shownPage !== 'datos' || !updateWords || pendingFrame) return;
+function refreshDataStories() {
+  if (shownPage !== 'datos' || pendingFrame) return;
   pendingFrame = true;
   requestAnimationFrame(() => {
     pendingFrame = false;
-    if (shownPage === 'datos') updateWords?.();
+    if (shownPage === 'datos') {
+      updateWords?.();
+      updateWeek?.();
+    }
   });
 }
 
 history.scrollRestoration = 'manual';
 window.addEventListener('hashchange', route);
-window.addEventListener('resize', refreshWords);
-window.addEventListener('scroll', refreshWords, {passive: true});
+window.addEventListener('resize', refreshDataStories);
+window.addEventListener('scroll', refreshDataStories, {passive: true});
 initClock();
 route();

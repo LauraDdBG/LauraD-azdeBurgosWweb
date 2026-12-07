@@ -330,7 +330,7 @@ th, td { padding: .45em .65em; border-bottom: 1px solid var(--line); }
   text-align: center;
 }
 .week-return .week-activity { left: calc(100% - var(--midpoint)); }
-.week-illustration { display: block; width: min(100%, 9.5rem); height: auto; margin: auto; }
+.week-illustration { display: block; width: min(100%, 9.5rem); height: auto; aspect-ratio: 3 / 2; object-fit: contain; margin: auto; }
 .week-activity figcaption {
   display: grid;
   justify-items: center;

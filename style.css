@@ -313,7 +313,6 @@ th, td { padding: .45em .65em; border-bottom: 1px solid var(--line); }
   top: var(--week-axis);
   left: var(--week-inset);
   transform: translate(-50%, -50%);
-  outline: 0;
 }
 .week-day-badge[data-visible="true"] { opacity: 1; }
 .week-activities {

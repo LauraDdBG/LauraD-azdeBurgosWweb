@@ -28,17 +28,15 @@ const weeklySchedule = [
 
 const weekTime = time => two(Math.floor(time)) + (time % 1 ? ':30' : ':00');
 const weekColor = count => weekBands.find(band => count <= band.limit).color;
-const weekStrength = [0, 27, 44, 62, 80, 100];
 
 function comparisonHourColor(day, hour) {
   const size = 100 / scopes.length;
-  const stops = scopes.map((area, index) => {
-    const count = profiles.get(area.name).weekly[day][hour];
-    const band = weekBands.findIndex(entry => count <= entry.limit);
-    const color = band
-      ? 'color-mix(in srgb, ' + area.color + ' ' + weekStrength[band] + '%, var(--paper))'
-      : weekBands[0].color;
-    return color + ' ' + index * size + '% ' + (index + 1) * size + '%';
+  const stops = scopes.flatMap((area, index) => {
+    const start = index * size;
+    const end = (index + 1) * size;
+    const color = weekColor(profiles.get(area.name).weekly[day][hour]);
+    return index === 0 ? [color + ' 0% ' + end + '%']
+      : ['var(--paper) ' + start + '% ' + (start + 2) + '%', color + ' ' + (start + 2) + '% ' + end + '%'];
   });
   return 'linear-gradient(to bottom, ' + stops.join(', ') + ')';
 }
@@ -219,13 +217,12 @@ function weekStory(profile, compare = false) {
   const block = section('Cómo cambia mi semana',
     'Sigo mi semana de lunes a domingo. El color de cada tramo indica cuántos mensajes envié ese día y a esa hora. Las ilustraciones muestran mi horario habitual.');
   const key = element('div', null, 'week-key');
-  key.append(element('strong', compare ? 'Franjas de arriba abajo' : 'Mensajes propios por hora'),
-    ...(compare ? scopes.map(area => legendItem(area.name, area.color))
-      : weekBands.map(band => legendItem(band.label, band.color))));
-  if (compare) key.append(element('span', 'Más oscuro = más mensajes propios en esa hora.', 'week-key-note'));
+  key.append(element('strong', 'Mensajes propios por hora'), ...weekBands.map(band => legendItem(band.label, band.color)));
+  if (compare) key.append(element('span', 'Consulta una hora para ver Trabajo, Universidad, Familia, Voluntariado y Amistades, de arriba abajo.', 'week-key-note'));
   const route = element('ol', null, 'week-route');
   route.setAttribute('aria-label', 'Recorrido de lunes a domingo');
   const checkpoints = [];
+  let clearActiveHour;
 
   profile.weekly.forEach((counts, day) => {
     const row = element('li', null, day % 2 ? 'week-day week-return' : 'week-day');
@@ -253,11 +250,11 @@ function weekStory(profile, compare = false) {
     const ticks = element('div', null, 'week-ticks');
     ticks.setAttribute('role', 'group');
     ticks.setAttribute('aria-label', 'Horas del ' + weekDayNames[day].toLowerCase());
-    const detail = element('p', weekDayNames[day] + ' · ' + fmt.format(sum(counts)) + ' mensajes propios', 'week-hour-detail');
+    const dailyTotal = weekDayNames[day] + ' · ' + fmt.format(sum(counts)) + ' mensajes propios';
+    const detail = element('p', dailyTotal, 'week-hour-detail');
     const controls = counts.map((count, hour) => {
       const segment = element('span');
-      if (compare) segment.style.backgroundImage = comparisonHourColor(day, hour);
-      else segment.style.backgroundColor = weekColor(count);
+      segment.style.backgroundColor = weekColor(count);
       segment.style.setProperty('--slot', hour);
       ribbon.append(segment);
       const tick = element('button', null, 'week-tick');
@@ -267,12 +264,23 @@ function weekStory(profile, compare = false) {
       const label = weekTime(hour) + ' · ' + fmt.format(count) + (count === 1 ? ' mensaje propio' : ' mensajes propios');
       tick.setAttribute('aria-label', weekDayNames[day] + ', ' + label);
       function showHour() {
+        if (clearActiveHour !== resetHour) clearActiveHour?.();
+        clearActiveHour = resetHour;
         const breakdown = compare ? ' · ' + scopes.map(area =>
           area.name + ' ' + fmt.format(profiles.get(area.name).weekly[day][hour])).join(' / ') : '';
+        if (compare) segment.style.backgroundImage = comparisonHourColor(day, hour);
         detail.textContent = label + breakdown;
       }
+      function resetHour() {
+        if (clearActiveHour !== resetHour) return;
+        clearActiveHour = undefined;
+        segment.style.removeProperty('background-image');
+        detail.textContent = dailyTotal;
+      }
       tick.addEventListener('pointerenter', showHour);
+      tick.addEventListener('pointerleave', resetHour);
       tick.addEventListener('focus', showHour);
+      tick.addEventListener('blur', resetHour);
       tick.addEventListener('click', () => {
         ticks.querySelector('[tabindex="0"]').tabIndex = -1;
         tick.tabIndex = 0;
@@ -306,8 +314,8 @@ function weekStory(profile, compare = false) {
     if (day < 6) {
       curve = element('div', null, 'week-curve');
       curve.setAttribute('aria-hidden', 'true');
-      curve.style.setProperty('--curve-start', compare ? '#b7c5aa' : weekColor(counts[23]));
-      curve.style.setProperty('--curve-end', compare ? '#b7c5aa' : weekColor(profile.weekly[day + 1][0]));
+      curve.style.setProperty('--curve-start', weekColor(counts[23]));
+      curve.style.setProperty('--curve-end', weekColor(profile.weekly[day + 1][0]));
     }
     if (curve) row.append(curve);
     row.append(badge, heading, activities, ruler, detail);

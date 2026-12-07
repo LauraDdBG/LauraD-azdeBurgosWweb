@@ -339,6 +339,8 @@ function typesStory(profile, compare = false) {
   return block;
 }
 
+const raceColors = ['#264c3d', '#426b5b', '#697336', '#59682b', '#34605c'];
+
 function delayStory(profile, compare = false) {
   const block = section('Cuánto tardo en responder', delayNote);
   const track = element('div', null, 'track');
@@ -363,7 +365,7 @@ function delayStory(profile, compare = false) {
   instruction.hidden = true;
 
   const entries = compare
-    ? scopes.map(area => ({name: area.name, color: area.color, profile: profiles.get(area.name)}))
+    ? scopes.map((area, index) => ({name: area.name, color: raceColors[index], profile: profiles.get(area.name)}))
     : [{profile}];
   const ranked = [...entries].filter(entry => entry.profile.average != null)
     .sort((a, b) => a.profile.average - b.profile.average);

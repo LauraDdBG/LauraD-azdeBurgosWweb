@@ -28,6 +28,20 @@ const weeklySchedule = [
 
 const weekTime = time => two(Math.floor(time)) + (time % 1 ? ':30' : ':00');
 const weekColor = count => weekBands.find(band => count <= band.limit).color;
+const weekStrength = [0, 27, 44, 62, 80, 100];
+
+function comparisonHourColor(day, hour) {
+  const size = 100 / scopes.length;
+  const stops = scopes.map((area, index) => {
+    const count = profiles.get(area.name).weekly[day][hour];
+    const band = weekBands.findIndex(entry => count <= entry.limit);
+    const color = band
+      ? 'color-mix(in srgb, ' + comparisonColors[index] + ' ' + weekStrength[band] + '%, var(--paper))'
+      : weekBands[0].color;
+    return color + ' ' + index * size + '% ' + (index + 1) * size + '%';
+  });
+  return 'linear-gradient(to bottom, ' + stops.join(', ') + ')';
+}
 let updateWeek;
 
 function activityImage(kind) {
@@ -177,7 +191,10 @@ function weekStory(profile, compare = false) {
   const block = section('Cómo cambia mi semana',
     'Sigo mi semana de lunes a domingo. El color de cada tramo indica cuántos mensajes envié ese día y a esa hora. Las ilustraciones muestran mi horario habitual.');
   const key = element('div', null, 'week-key');
-  key.append(element('strong', 'Mensajes propios por hora'), ...weekBands.map(band => legendItem(band.label, band.color)));
+  key.append(element('strong', compare ? 'Franjas de arriba abajo' : 'Mensajes propios por hora'),
+    ...(compare ? scopes.map((area, index) => legendItem(area.name, comparisonColors[index]))
+      : weekBands.map(band => legendItem(band.label, band.color))));
+  if (compare) key.append(element('span', 'Más oscuro = más mensajes propios en esa hora.', 'week-key-note'));
   const route = element('ol', null, 'week-route');
   route.setAttribute('aria-label', 'Recorrido de lunes a domingo');
   const checkpoints = [];
@@ -210,9 +227,9 @@ function weekStory(profile, compare = false) {
     ticks.setAttribute('aria-label', 'Horas del ' + weekDayNames[day].toLowerCase());
     const detail = element('p', weekDayNames[day] + ' · ' + fmt.format(sum(counts)) + ' mensajes propios', 'week-hour-detail');
     const controls = counts.map((count, hour) => {
-      const color = weekColor(count);
       const segment = element('span');
-      segment.style.backgroundColor = color;
+      if (compare) segment.style.backgroundImage = comparisonHourColor(day, hour);
+      else segment.style.backgroundColor = weekColor(count);
       segment.style.setProperty('--slot', hour);
       ribbon.append(segment);
       const tick = element('button', null, 'week-tick');
@@ -248,7 +265,8 @@ function weekStory(profile, compare = false) {
       return tick;
     });
     [...changes].sort(([a], [b]) => a - b).forEach(([time, description], index) => {
-      const mark = element('span', weekTime(time), 'week-change');
+      const mark = element('span', null, 'week-change');
+      mark.append(element('span', weekTime(time)));
       mark.style.setProperty('--at', time / 24 * 100 + '%');
       mark.dataset.level = index % 2;
       mark.title = weekTime(time) + ' · ' + description;
@@ -261,8 +279,8 @@ function weekStory(profile, compare = false) {
     if (day < 6) {
       curve = element('div', null, 'week-curve');
       curve.setAttribute('aria-hidden', 'true');
-      curve.style.setProperty('--curve-start', weekColor(counts[23]));
-      curve.style.setProperty('--curve-end', weekColor(profile.weekly[day + 1][0]));
+      curve.style.setProperty('--curve-start', compare ? '#b7c5aa' : weekColor(counts[23]));
+      curve.style.setProperty('--curve-end', compare ? '#b7c5aa' : weekColor(profile.weekly[day + 1][0]));
     }
     if (curve) row.append(curve);
     row.append(badge, heading, activities, ruler, detail);
@@ -281,7 +299,7 @@ function weekStory(profile, compare = false) {
   updateWeek = () => {
     const height = checkpoints[0].row.offsetHeight;
     if (!height) return;
-    const distance = (window.innerHeight * .84 - route.getBoundingClientRect().top) / height;
+    const distance = (window.innerHeight * .76 - route.getBoundingClientRect().top) / height;
     checkpoints.forEach(({ribbon, curve, badge}, day) => {
       const progress = distance - day;
       ribbon.style.setProperty('--line-progress', (reduceMotion.matches ? 1 : clamp(progress / .68)) * 100 + '%');

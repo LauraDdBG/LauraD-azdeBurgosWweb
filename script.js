@@ -191,7 +191,7 @@ function wordsStory(profile, compare = false) {
   block.append(story);
   let activeIndex = -1;
   updateWords = () => {
-    const availableTop = scopeNav.offsetHeight;
+    const availableTop = stickyDataHeight();
     story.style.setProperty('--scope-height', availableTop + 'px');
     const index = Math.max(0, steps.offsetHeight
       ? Math.min(messages.length - 1, Math.floor((availableTop - story.getBoundingClientRect().top) / (steps.offsetHeight / messages.length)))
@@ -481,6 +481,14 @@ function compareStories() {
 
 const dataStory = get('data-story');
 const scopeNav = get('scope-nav');
+const siteHeader = document.querySelector('.site-header');
+const stickyDataHeight = () => siteHeader.offsetHeight + scopeNav.offsetHeight;
+
+function syncHeaderHeight() {
+  document.documentElement.style.setProperty('--site-header-height', siteHeader.offsetHeight + 'px');
+  refreshDataStories();
+}
+
 const scopeLinks = [...scopes, {name: 'Todo', slug: ''}].map(area => {
   const link = element('a', area.name);
   link.href = '#datos' + (area.slug ? '/' + area.slug : '');
@@ -538,7 +546,7 @@ function route() {
   if (position) {
     const chapter = dataStory.children[position.index];
     const y = chapter
-      ? window.scrollY + chapter.getBoundingClientRect().top - scopeNav.offsetHeight + position.fraction * chapter.offsetHeight
+      ? window.scrollY + chapter.getBoundingClientRect().top - stickyDataHeight() + position.fraction * chapter.offsetHeight
       : position.y;
     window.scrollTo(0, y);
   } else {
@@ -574,7 +582,9 @@ function refreshDataStories() {
 
 history.scrollRestoration = 'manual';
 window.addEventListener('hashchange', route);
-window.addEventListener('resize', refreshDataStories);
 window.addEventListener('scroll', refreshDataStories, {passive: true});
+syncHeaderHeight();
+if (typeof ResizeObserver !== 'undefined') new ResizeObserver(syncHeaderHeight).observe(siteHeader);
+window.addEventListener('resize', syncHeaderHeight);
 initClock();
 route();

@@ -282,7 +282,7 @@ function weekStory(profile, compare = false) {
     const daily = profile.weekly.map(sum);
     const busiestDay = daily.indexOf(Math.max(...daily));
     block.append(conclusion('El ' + weekDayNames[busiestDay].toLowerCase() + ' reúne el mayor volumen de mensajes propios (' +
-      fmt.format(daily[busiestDay]) + '). Selecciona una marca horaria para comparar los cinco ámbitos.'));
+      fmt.format(daily[busiestDay]) + ').'));
   }
   updateWeek = weeklyTrace(route, checkpoints, profile.weekly);
   return block;

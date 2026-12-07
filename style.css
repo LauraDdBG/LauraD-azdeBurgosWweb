@@ -52,11 +52,12 @@ p + p { margin-top: .8em; }
 }
 .meta { text-transform: uppercase; }
 .site-header, footer { padding: 1.15rem clamp(1rem, 5vw, 5rem); display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: .75rem 2rem; }
-.site-header { border-bottom: 1px solid var(--line); }
+.site-header { position: sticky; z-index: 5; top: 0; align-items: center; padding-block: .75rem; background: var(--paper); border-bottom: 1px solid var(--line); }
 .site-header a, .scope-nav a { text-decoration: none; }
 .site-header nav { display: flex; flex-wrap: wrap; gap: .55rem clamp(.8rem, 3vw, 2.6rem); }
 .site-header [aria-current], .scope-nav [aria-current] { color: var(--green); text-decoration: underline; font-weight: 700; }
-.brand { font-size: var(--text-size); }
+.brand { display: inline-flex; align-items: center; gap: .55rem; font-size: var(--text-size); }
+.brand img { display: block; width: 36px; height: 36px; }
 footer { margin-top: 5rem; border-top: 1px solid var(--line); }
 main { width: min(100% - clamp(2rem, 10vw, 10rem), 100rem); margin: auto; }
 .hero { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); align-items: center; gap: clamp(1rem, 4vw, 5rem); padding: clamp(3rem, 8vw, 9rem) 0 3rem; }
@@ -93,7 +94,7 @@ summary { cursor: pointer; }
 .table-wrap { overflow-x: auto; }
 table { border-collapse: collapse; width: 100%; text-align: left; font-variant-numeric: tabular-nums; }
 th, td { padding: .45em .65em; border-bottom: 1px solid var(--line); }
-.scope-nav { position: sticky; z-index: 4; top: 0; display: flex; gap: clamp(.8rem, 3vw, 2.4rem); overflow-x: auto; padding: .95rem .2rem; border-bottom: 1px solid var(--line); background: var(--paper); }
+.scope-nav { position: sticky; z-index: 4; top: var(--site-header-height, 0px); display: flex; gap: clamp(.8rem, 3vw, 2.4rem); overflow-x: auto; padding: .95rem .2rem; border-bottom: 1px solid var(--line); background: var(--paper); }
 .scope-nav a { white-space: nowrap; padding: .2rem; }
 .data-head { min-height: 18rem; padding-top: clamp(2.5rem, 6vw, 6rem); }
 .story-section { border-bottom: 1px solid var(--line); padding: 3.75rem 0; scroll-margin-top: 4em; }

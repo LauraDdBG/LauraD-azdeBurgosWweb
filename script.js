@@ -1,9 +1,9 @@
 const scopes = [
-  {name: 'Trabajo', slug: 'trabajo', color: '#264c3d'},
-  {name: 'Universidad', slug: 'universidad', color: '#4d765d'},
-  {name: 'Familia', slug: 'familia', color: '#718d59'},
-  {name: 'Voluntariado', slug: 'voluntariado', color: '#9da867'},
-  {name: 'Amistades', slug: 'amistades', color: '#b2c7a2'},
+  {name: 'Trabajo', slug: 'trabajo', color: '#275A47'},
+  {name: 'Universidad', slug: 'universidad', color: '#275F8A'},
+  {name: 'Familia', slug: 'familia', color: '#824776'},
+  {name: 'Voluntariado', slug: 'voluntariado', color: '#936115'},
+  {name: 'Amistades', slug: 'amistades', color: '#A04636'},
 ];
 const hours = Array.from({length: 24}, (_, hour) => hour);
 const days = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
@@ -322,8 +322,6 @@ function glass(label, share, breakdown) {
   }};
 }
 
-const comparisonColors = ['#264c3d', '#426b5b', '#697336', '#59682b', '#34605c'];
-
 function typesStory(profile, compare = false) {
   const block = section('Tipo de mensajes', typeNote);
   const charts = element('div', null, compare ? 'glasses glasses-compare' : 'glasses');
@@ -365,7 +363,7 @@ function delayStory(profile, compare = false) {
   instruction.hidden = true;
 
   const entries = compare
-    ? scopes.map((area, index) => ({name: area.name, color: comparisonColors[index], profile: profiles.get(area.name)}))
+    ? scopes.map(area => ({name: area.name, color: area.color, profile: profiles.get(area.name)}))
     : [{profile}];
   const ranked = [...entries].filter(entry => entry.profile.average != null)
     .sort((a, b) => a.profile.average - b.profile.average);

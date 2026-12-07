@@ -36,7 +36,7 @@ function comparisonHourColor(day, hour) {
     const count = profiles.get(area.name).weekly[day][hour];
     const band = weekBands.findIndex(entry => count <= entry.limit);
     const color = band
-      ? 'color-mix(in srgb, ' + comparisonColors[index] + ' ' + weekStrength[band] + '%, var(--paper))'
+      ? 'color-mix(in srgb, ' + area.color + ' ' + weekStrength[band] + '%, var(--paper))'
       : weekBands[0].color;
     return color + ' ' + index * size + '% ' + (index + 1) * size + '%';
   });
@@ -55,9 +55,9 @@ function activityImage(kind) {
   c.scale(2, 2);
   c.lineCap = 'round';
   c.lineJoin = 'round';
-  const ink = '#294438', forest = '#345447', moss = '#789674', mint = '#c9d9be';
-  const pale = '#e2e8d8', ochre = '#bc953f', skin = '#cf9f7e', light = '#f6efe0';
-  const hair = '#47423a', blue = '#76938b';
+  const ink = '#192326', forest = '#0b9b81', moss = '#ec6f59', mint = '#d6ece6';
+  const ochre = '#ffc732', skin = '#fff9ed', light = '#fffdf7';
+  const blue = '#49b4dc';
 
   function shape(points, fill, width = 0, stroke = ink) {
     c.beginPath();
@@ -86,102 +86,130 @@ function activityImage(kind) {
     }
   }
 
-  function oval(x, y, w, h, color) {
+  function oval(x, y, w, h, color, outline) {
     c.beginPath();
     c.ellipse(x, y, w, h, 0, 0, 2 * Math.PI);
     c.fillStyle = color;
     c.fill();
+    if (outline) {
+      c.strokeStyle = outline;
+      c.lineWidth = 1.45;
+      c.stroke();
+    }
   }
 
-  function person(x, y, size, shirt, pose = 'stand', lead = false) {
+  function person(x, y, size, accent, pose = 'stand', lead = false) {
     c.save();
     c.translate(x, y);
     c.scale(size, size);
     const seated = pose === 'sit';
-    if (lead) oval(-6, 9, 6, 10, hair);
-    oval(0, 0, 10, 11, hair);
-    oval(1.7, 3, 8, 8, skin);
-    shape([[-7, -4], [-3, -9], [6, -8], [9, -3], [3, -1], [-1, -3], [-6, 3]], hair);
-    oval(5.5, 3, .7, .8, ink);
-    shape([[6, 7], [3.8, 7.5]], null, 1, hair);
-    box(-3, 9, 6, 6, 2, skin);
-    shape([[-8, 13], [7, 13], [10, 36], [-9, 36]], shirt);
-    shape([[-5, 35], [seated ? 9 : -6, seated ? 43 : 47], [seated ? 10 : -8, 58]], null, 5, ink);
-    shape([[5, 35], [seated ? 17 : 7, seated ? 43 : 47], [seated ? 17 : 9, 58]], null, 5, ink);
-    shape([[seated ? 9 : -9, 59], [seated ? 14 : -4, 59]], null, 3, hair);
-    shape([[seated ? 17 : 8, 59], [seated ? 21 : 13, 59]], null, 3, hair);
-    const leftArm = pose === 'raise' ? [[-6, 17], [-15, 13], [-18, 1]] : [[-6, 17], [-13, 26], [-7, 31]];
-    const rightArm = pose === 'raise' ? [[7, 17], [17, 12], [23, 3]]
+    if (lead) {
+      c.beginPath();
+      c.moveTo(-6, -8);
+      c.bezierCurveTo(-20, -14, -25, -5, -24, 12);
+      c.bezierCurveTo(-19, 12, -16, 11, -11, 8);
+      c.bezierCurveTo(-14, 1, -9, -3, -6, -3);
+      c.fillStyle = ink;
+      c.fill();
+    }
+    const trousers = seated
+      ? [[-7, 33], [8, 33], [22, 42], [18, 58], [11, 58], [13, 46], [4, 45], [5, 58], [-2, 58], [-4, 43]]
+      : [[-8, 32], [8, 32], [9, 44], [13, 57], [6, 59], [1, 45], [-3, 58], [-10, 58], [-7, 43]];
+    shape(trousers, ink, 1.3);
+    const foot = seated ? 12 : 7;
+    shape([[foot, 57], [foot + 6, 57], [foot + 9, 60], [foot, 60]], light, 1.25);
+    shape([[-9, 57], [-3, 57], [0, 60], [-9, 60]], light, 1.25);
+
+    const leftArm = pose === 'raise' ? [[-7, 17], [-16, 12], [-19, 1]] : [[-7, 17], [-13, 26], [-6, 30]];
+    const rightArm = pose === 'raise' ? [[7, 17], [17, 13], [22, 4]]
       : seated ? [[7, 17], [14, 24], [24, 24]] : [[7, 17], [13, 25], [22, 21]];
-    shape(leftArm, null, 4, skin);
-    shape(rightArm, null, 4, skin);
+    for (const arm of [leftArm, rightArm]) {
+      shape(arm, null, 8, ink);
+      shape(arm, null, 5.2, light);
+      const [handX, handY] = arm.at(-1);
+      oval(handX, handY, 2.8, 2.7, skin, ink);
+    }
+    shape([[-8, 13], [-3, 11], [5, 11], [9, 14], [9, 34], [2, 36], [-8, 34]], light, 1.6);
+    box(-3, 6, 6, 8, 1, skin, ink);
+    shape([[-4, 12], [0, 16], [6, 12], [4, 19], [0, 16], [-2, 19]], light, 1.1);
+    shape([[0, 16], [3, 17], [5, 26], [2, 29], [-.3, 25]], accent, .9);
+    oval(0, 0, 10.1, 11.6, skin, ink);
+    shape([[-10, 1], [-10, -6], [-6, -10], [0, -12], [6, -10], [10, -6], [10, -3],
+      [5, -4], [1, -8], [-3, -3], [-7, -1], [-7, 3]], ink, 1);
+    oval(-7, 3.2, 2.1, 2.5, skin, ink);
+    oval(1.6, 1.8, .8, 1.1, ink);
+    oval(6, 1.4, .75, 1, ink);
+    shape([[5, 3], [6, 4.7], [4.6, 5]], null, .8);
+    shape([[1.5, 7], [3.7, 8.3], [6, 7.1]], null, 1);
     c.restore();
   }
 
-  oval(88, 98, 76, 8, pale);
+  shape([[15, 99], [160, 99]], null, 1.5);
   if (kind === 'study') {
-    box(86, 12, 72, 39, 3, forest);
+    box(86, 12, 72, 39, 3, blue, ink);
     shape([[93, 26], [116, 26]], null, 2, mint);
     shape([[93, 34], [110, 34]], null, 2, mint);
     shape([[128, 24], [133, 31], [147, 20]], null, 2, mint);
     shape([[96, 51], [96, 62]], null, 2, moss);
     shape([[148, 51], [148, 62]], null, 2, moss);
-    box(37, 73, 28, 8, 2, moss);
+    box(37, 73, 28, 8, 2, forest, ink);
     shape([[41, 79], [41, 96]], null, 3, ink);
     person(58, 34, 1, forest, 'sit', true);
     shape([[59, 66], [56, 95]], null, 4, ink);
     shape([[113, 66], [116, 95]], null, 4, ink);
-    shape([[51, 60], [110, 60], [119, 68], [58, 68]], ochre);
+    shape([[51, 60], [110, 60], [119, 68], [58, 68]], ochre, 1.6);
     shape([[71, 58], [83, 55], [93, 59], [82, 63]], light, 1, ink);
     shape([[82, 57], [82, 62]], null, 1, ink);
   } else if (kind === 'work') {
     shape([[108, 27], [108, 95]], null, 3, moss);
     shape([[155, 27], [155, 95]], null, 3, moss);
-    shape([[108, 32], [155, 32], [155, 59], [108, 59]], null, 1.5, moss);
-    for (let x = 115; x < 155; x += 8) shape([[x, 32], [x, 59]], null, .8, moss);
-    for (let y = 39; y < 59; y += 7) shape([[108, y], [155, y]], null, .8, moss);
+    shape([[108, 32], [155, 32], [155, 59], [108, 59]], null, 1.5, ink);
+    for (let x = 115; x < 155; x += 8) shape([[x, 32], [x, 59]], null, .8, ink);
+    for (let y = 39; y < 59; y += 7) shape([[108, y], [155, y]], null, .8, ink);
     person(60, 33, 1.1, blue, 'raise', true);
-    oval(87, 21, 12, 12, ochre);
+    oval(87, 21, 12, 12, ochre, ink);
     shape([[78, 16], [84, 18], [88, 24], [89, 32]], null, 1.3, light);
     shape([[84, 18], [89, 14], [96, 15]], null, 1.3, light);
     shape([[88, 24], [94, 24], [98, 21]], null, 1.3, light);
   } else if (kind === 'rest') {
     box(28, 49, 7, 44, 2, ink);
-    box(30, 71, 120, 17, 5, moss);
-    box(40, 59, 34, 14, 6, mint);
-    oval(59, 60, 13, 10, hair);
-    oval(64, 62, 10, 7, skin);
-    shape([[63, 63], [66, 64], [69, 63]], null, 1, hair);
-    box(72, 58, 76, 19, 8, forest);
+    box(30, 71, 120, 17, 5, light, ink);
+    box(40, 59, 34, 14, 6, light, ink);
+    oval(54, 59, 6, 8, ink);
+    oval(61, 58, 12, 10, ink);
+    oval(65, 61, 9.5, 7.4, skin, ink);
+    shape([[56, 59], [57, 52], [62, 49], [68, 51], [72, 57], [65, 55], [61, 59]], ink);
+    shape([[63, 62], [65, 64], [68, 62]], null, 1);
+    box(72, 55, 76, 22, 8, blue, ink);
     shape([[76, 61], [76, 75]], null, 2, mint);
     shape([[37, 86], [37, 96]], null, 5, ink);
     shape([[143, 86], [143, 96]], null, 5, ink);
-    oval(130, 23, 12, 12, ochre);
+    oval(130, 23, 12, 12, ochre, ink);
     oval(135, 19, 10, 9, light);
     shape([[146, 34], [146, 41]], null, 1, ochre);
     shape([[143, 37.5], [149, 37.5]], null, 1, ochre);
   } else if (kind === 'play') {
     shape([[28, 23], [148, 23]], null, 1.5, moss);
     for (let x = 29; x < 140; x += 21) {
-      shape([[x, 24], [x + 15, 24], [x + 7, 34]], x % 2 ? moss : ochre);
+      shape([[x, 24], [x + 15, 24], [x + 7, 34]], x % 2 ? moss : ochre, 1.1);
     }
     person(84, 36, .96, forest, 'raise', true);
     person(42, 59, .58, ochre, 'raise');
     person(130, 57, .61, blue, 'raise');
-    oval(108, 86, 6, 6, ochre);
-    box(60, 89, 8, 8, 2, moss);
-    shape([[114, 97], [123, 87], [128, 97]], ochre);
+    oval(108, 86, 6, 6, ochre, ink);
+    box(60, 89, 8, 8, 2, moss, ink);
+    shape([[114, 97], [123, 87], [128, 97]], ochre, 1.1);
   } else if (kind === 'meeting') {
     person(46, 39, .77, moss, 'sit');
     person(84, 29, .87, forest, 'sit', true);
     person(126, 40, .78, blue, 'sit');
-    shape([[37, 70], [132, 70], [141, 81], [46, 81]], ochre);
+    shape([[37, 70], [132, 70], [141, 81], [46, 81]], ochre, 1.5);
     shape([[48, 80], [46, 99]], null, 3, ink);
     shape([[133, 80], [135, 99]], null, 3, ink);
     shape([[67, 72], [85, 72], [90, 77], [72, 77]], light);
     shape([[103, 72], [115, 72], [118, 76], [106, 76]], mint);
-    box(110, 9, 31, 14, 5, mint);
-    shape([[120, 20], [116, 29], [126, 22]], mint);
+    box(110, 9, 31, 14, 5, mint, ink);
+    shape([[120, 20], [116, 29], [126, 22]], mint, 1);
     for (let x = 119; x <= 133; x += 7) oval(x, 16, 1, 1, forest);
   }
   return canvas;
@@ -192,7 +220,7 @@ function weekStory(profile, compare = false) {
     'Sigo mi semana de lunes a domingo. El color de cada tramo indica cuántos mensajes envié ese día y a esa hora. Las ilustraciones muestran mi horario habitual.');
   const key = element('div', null, 'week-key');
   key.append(element('strong', compare ? 'Franjas de arriba abajo' : 'Mensajes propios por hora'),
-    ...(compare ? scopes.map((area, index) => legendItem(area.name, comparisonColors[index]))
+    ...(compare ? scopes.map(area => legendItem(area.name, area.color))
       : weekBands.map(band => legendItem(band.label, band.color))));
   if (compare) key.append(element('span', 'Más oscuro = más mensajes propios en esa hora.', 'week-key-note'));
   const route = element('ol', null, 'week-route');
@@ -264,11 +292,10 @@ function weekStory(profile, compare = false) {
       ticks.append(tick);
       return tick;
     });
-    [...changes].sort(([a], [b]) => a - b).forEach(([time, description], index) => {
+    [...changes].sort(([a], [b]) => a - b).forEach(([time, description]) => {
       const mark = element('span', null, 'week-change');
       mark.append(element('span', weekTime(time)));
       mark.style.setProperty('--at', time / 24 * 100 + '%');
-      mark.dataset.level = index % 2;
       mark.title = weekTime(time) + ' · ' + description;
       mark.setAttribute('aria-hidden', 'true');
       ruler.append(mark);

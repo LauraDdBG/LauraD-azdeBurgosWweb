@@ -32,7 +32,7 @@ function showProjectPane(section) {
   if (section === 'narrativa') {
     for (const wheel of document.querySelectorAll('.value-wheel')) {
       if (!wheel.dataset.ready) {
-        wheel.scrollTop = wheel.children[2].offsetTop - wheel.children[0].offsetTop;
+        wheel.scrollTop = Number(wheel.dataset.start) * wheel.firstElementChild.offsetHeight;
         wheel.dataset.ready = 'true';
       }
     }
@@ -48,6 +48,10 @@ function updateProjectNarrative() {
   const stride = scene.querySelector('.narrative-spacers > div').offsetHeight;
   const index = Math.max(0, Math.min(slides.length - 1, Math.floor((start - scene.getBoundingClientRect().top) / (stride || 1))));
   slides.forEach((slide, position) => { slide.hidden = position !== index; });
+  const revealAt = window.innerHeight * .74;
+  for (const item of document.querySelectorAll('.open-questions li')) {
+    item.classList.toggle('on-screen', item.getBoundingClientRect().top + item.offsetHeight * .15 < revealAt);
+  }
 }
 
 function initProject() {
@@ -86,42 +90,51 @@ function initProject() {
   for (const values of projectValues) {
     const wheel = element('div', null, 'value-wheel');
     wheel.setAttribute('role', 'group');
-    wheel.setAttribute('aria-label', values[2]);
-    const options = values.map(value => {
-      const button = element('button', value);
-      button.type = 'button';
-      wheel.append(button);
-      return button;
+    wheel.tabIndex = 0;
+    const size = values.length;
+    const middle = size * 2;
+    const normalized = index => (index % size + size) % size;
+    const options = Array.from({length: size * 5}, (_, index) => {
+      const option = element('div', values[normalized(index)], 'value-option');
+      option.setAttribute('aria-hidden', 'true');
+      wheel.append(option);
+      return option;
     });
+    let selected = middle + 2;
+    wheel.dataset.start = selected;
     function mark(index) {
-      options.forEach((button, pos) => {
-        button.setAttribute('aria-pressed', String(index === pos));
-        button.tabIndex = index === pos ? 0 : -1;
-        button.style.setProperty('--wheel-distance', Math.min(2, Math.abs(index - pos)));
+      selected = index;
+      wheel.setAttribute('aria-label', 'Valores de ' + values[2] + ' · ' + values[normalized(index)]);
+      options.forEach((option, pos) => {
+        option.classList.toggle('selected', index === pos);
+        option.style.setProperty('--wheel-distance', Math.min(2, Math.abs(index - pos)));
       });
     }
-    function select(index, focus) {
-      const option = options[index];
-      const top = option.offsetTop - options[0].offsetTop;
-      wheel.scrollTo({top, behavior: reduceMotion.matches ? 'instant' : 'smooth'});
+    function select(index) {
+      const step = options[0].offsetHeight;
       mark(index);
-      if (focus) option.focus({preventScroll: true});
+      wheel.scrollTo({top: index * step, behavior: reduceMotion.matches ? 'instant' : 'smooth'});
     }
-    options.forEach((button, index) => {
-      button.addEventListener('click', () => select(index, false));
-      button.addEventListener('keydown', event => {
-        if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) return;
-        event.preventDefault();
-        const next = event.key === 'Home' ? 0 : event.key === 'End' ? options.length - 1
-          : Math.min(options.length - 1, Math.max(0, index + (event.key === 'ArrowDown' ? 1 : -1)));
-        select(next, true);
-      });
+    options.forEach((option, index) => option.addEventListener('click', () => select(index)));
+    wheel.addEventListener('keydown', event => {
+      if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) return;
+      event.preventDefault();
+      select(event.key === 'Home' ? middle : event.key === 'End' ? middle + size - 1
+        : selected + (event.key === 'ArrowDown' ? 1 : -1));
     });
     wheel.addEventListener('scroll', () => {
-      const index = Math.round(wheel.scrollTop / options[0].offsetHeight);
-      if (options[index]) mark(index);
+      const step = options[0].offsetHeight;
+      if (!step) return;
+      const index = Math.round(wheel.scrollTop / step);
+      if (index < size || index >= size * 4) {
+        const next = middle + normalized(index);
+        wheel.scrollTop += (next - index) * step;
+        mark(next);
+      } else {
+        mark(index);
+      }
     }, {passive: true});
-    mark(2);
+    mark(selected);
     get('value-wheels').append(wheel);
   }
 
@@ -133,12 +146,12 @@ function initProject() {
     slider.max = '100';
     slider.value = target;
     slider.setAttribute('aria-label', left + ' a ' + right);
-    function paint(dragging = false) {
+    function paint() {
       const matched = Number(slider.value) === target;
-      slider.classList.toggle('tone-match', matched && !dragging);
+      slider.classList.toggle('tone-match', matched);
       slider.setAttribute('aria-valuetext', matched ? 'Posición del proyecto' : slider.value + ' de 100 hacia ' + right);
     }
-    slider.addEventListener('input', () => paint(true));
+    slider.addEventListener('input', paint);
     slider.addEventListener('change', () => {
       if (Math.abs(Number(slider.value) - target) <= 3) slider.value = target;
       paint();
@@ -148,19 +161,7 @@ function initProject() {
     get('tone-list').append(label);
   }
 
-  if ('IntersectionObserver' in window && !reduceMotion.matches) {
-    const observer = new IntersectionObserver(entries => {
-      for (const entry of entries) {
-        if (!entry.isIntersecting) continue;
-        entry.target.classList.add('on-screen');
-        observer.unobserve(entry.target);
-      }
-    }, {threshold: .4});
-    for (const item of document.querySelectorAll('.open-questions li')) {
-      item.classList.add('reveal-question');
-      observer.observe(item);
-    }
-  }
+
 }
 
 function researchMedian(pairs) {
@@ -206,9 +207,9 @@ function researchBars(title, note, values, describe, selectedIndex) {
   return chart;
 }
 
-function researchRanking(title, note, data, wordView = false) {
-  const chart = section(title, note);
-  chart.classList.add('research-chart');
+function researchRanking(title, data, wordView = false) {
+  const chart = element('section', null, 'research-chart');
+  chart.append(element('h2', title));
   const list = element('div', null, wordView ? 'research-rank research-rank-words' : 'research-rank');
   const readout = element('output', null, 'research-readout');
   const total = sum(overall.activity);
@@ -294,9 +295,9 @@ function initResearchCharts() {
   get('research-charts').append(
     researchBars('Cuándo escribo', 'Mayor actividad · ' + hourLabel(peak) + ' · ' + fmt.format(overall.activity[peak]) + ' mensajes por hora.',
       overall.activity, hour => range(hour) + ' · ' + fmt.format(overall.activity[hour]) + ' mensajes', peak),
-    researchRanking('Qué palabras uso más', 'Frecuencias de términos comunes en castellano y catalán dentro de un vocabulario cerrado. Se muestran términos con dos apariciones o más.',
+    researchRanking('Qué palabras uso más',
       overall.words.filter(([, count]) => count >= 2).slice(0, 15), true),
-    researchRanking('Cómo me comunico', 'Clasificación por rasgos observables. Cada mensaje cuenta una vez por prioridad: registro omitido, enlace, solo emojis y signos, pregunta, texto con emoji y texto.',
+    researchRanking('Cómo me comunico',
       rankedTypes),
     researchBars('Cuánto escribo', 'Mediana de caracteres por mensaje de texto propio. Selecciona una hora para ver el tamaño de la muestra.',
       lengths.map(entry => entry.value), describe(lengths, 'caracteres'), 12),

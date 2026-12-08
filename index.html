@@ -7,13 +7,13 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mona+Sans:wght@400;500;600;700;900&display=swap">
-  <link rel="stylesheet" href="style.css?v=investigacion">
+  <link rel="stylesheet" href="style.css?v=detalle-proyecto">
   <script defer src="https://cdn.jsdelivr.net/npm/p5@2.3.4/lib/p5.min.js"></script>
   <script defer src="chat-data.js"></script>
   <script defer src="clock-sketch.js?v=mona-site"></script>
   <script defer src="weekly-story.js?v=8"></script>
-  <script defer src="project-story.js?v=1"></script>
-  <script defer src="script.js?v=investigacion"></script>
+  <script defer src="project-story.js?v=2"></script>
+  <script defer src="script.js?v=detalle-proyecto"></script>
 </head>
 <body>
   <header class="site-header">
@@ -37,7 +37,7 @@
       </div>
     </section>
     <section id="proyecto" class="project-page" hidden>
-      <nav class="project-nav scene-nav" aria-label="Apartados de Proyecto">
+      <nav class="scope-nav project-nav" aria-label="Apartados de Proyecto">
         <a href="#proyecto/pregunta">Pregunta de investigación</a>
         <a href="#proyecto/referentes">Referentes</a>
         <a href="#proyecto/narrativa">Narrativa</a>
@@ -88,7 +88,7 @@
           <div class="narrative-spacers" aria-hidden="true"><div></div><div></div><div></div></div>
         </div>
         <section class="project-chapter"><h2>Valores</h2><div class="value-wheels" id="value-wheels"></div></section>
-        <section class="project-chapter"><h2>Tono</h2><div class="tone-list" id="tone-list"></div></section>
+        <section class="project-chapter tone-chapter"><h2>Tono</h2><div class="tone-list" id="tone-list"></div></section>
         <section class="project-chapter"><h2>Preguntas abiertas para la conceptualización</h2>
           <ol class="open-questions">
             <li>¿Qué historia quiero contar con estos datos?</li>
@@ -130,14 +130,34 @@
       <section class="project-chapter" aria-labelledby="concept-font"><h2 id="concept-font">Tipografía</h2><p class="concept-font">Mona Sans</p><p>Black en portada, Bold en títulos y Regular en lectura.</p></section>
       <section class="project-chapter" aria-labelledby="concept-sketches"><h2 id="concept-sketches">Bocetos de Datos</h2>
         <div class="sketch-grid">
-          <figure><div class="sketch sketch-words" aria-hidden="true"><span>porque</span><span>estoy</span><strong>no</strong><span>casa</span><span>después</span></div><figcaption><strong>Palabras</strong><p>Una retícula conserva la posición de cada palabra. El scroll revela cuáles uso más.</p></figcaption></figure>
-          <figure><div class="sketch sketch-glasses" aria-hidden="true"><i>z · a<br>t e x<br>a r u</i><i>¿ ?<br>n u</i></div><figcaption><strong>Tipo de mensajes</strong><p>Dos vasos se llenan con letras según la proporción de textos y preguntas.</p></figcaption></figure>
-          <figure><div class="sketch sketch-race" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div><figcaption><strong>Tiempo de respuesta</strong><p>La posición de cada caminante permite comparar las medias de respuesta en una misma hora.</p></figcaption></figure>
-          <figure><div class="sketch sketch-week" aria-hidden="true"><i>Lun</i><i>Mar</i><i>Mié</i><i>Jue</i></div><figcaption><strong>Mi semana</strong><p>El recorrido alterna de dirección al cambiar de día y cruza el volumen de mensajes con mi horario.</p></figcaption></figure>
+          <figure>
+            <div class="sketch sketch-words" aria-hidden="true"><strong>no</strong><span>puedo</span><span>menos</span><span>mejor</span><span>hora</span><span>qué</span><span>casa</span><span>creo</span><span>igual</span><span>más</span><span>estamos</span><span>poco</span><span>vale</span><strong>pero</strong><span></span><span></span><span>mañana</span><span>quieres</span><span>mucho</span><span>algo</span><span></span><span></span><span>quiero</span><span>tarde</span><span>entonces</span><span>digo</span><span>cuando</span><span>vamos</span><span>aquí</span><span>estás</span><b>Las palabras más usadas</b></div>
+            <figcaption><strong>Palabras</strong><p>Una retícula conserva la posición de cada palabra. El scroll revela cuáles uso más.</p></figcaption>
+          </figure>
+          <figure>
+            <div class="sketch sketch-glasses" aria-hidden="true"><div><span class="sketch-falling">a</span><i>z · a<br>t e x<br>a r u</i><span>Texto</span></div><div><span class="sketch-falling">¿</span><i>¿ ?<br>n u</i><span>Pregunta</span></div></div>
+            <figcaption><strong>Tipo de mensajes</strong><p>Las letras caen dentro de los vasos según la proporción de textos y preguntas.</p></figcaption>
+          </figure>
+          <figure>
+            <div class="sketch sketch-race" aria-hidden="true"><div><span>Trabajo</span><i></i></div><div><span>Universidad</span><i></i></div><div><span>Familia</span><i></i></div><div><span>Voluntariado</span><i></i></div><div><span>Amistades</span><i></i></div><div class="sketch-axis"><span></span><i><span>00</span><span>06</span><span>12</span><span>18</span><span>23</span></i></div></div>
+            <figcaption><strong>Tiempo de respuesta</strong><p>Cinco ámbitos comparten una escala de 24 horas para comparar cuándo respondo más rápido.</p></figcaption>
+          </figure>
+          <figure>
+            <div class="sketch sketch-week" aria-hidden="true">
+              <svg viewBox="0 0 320 145" focusable="false">
+                <path d="M22 37H277C304 37 304 81 277 81H43C16 81 16 125 43 125H298" />
+                <circle cx="22" cy="37" r="13"/><circle cx="297" cy="59" r="13"/><circle cx="22" cy="103" r="13"/>
+                <text x="22" y="37">Lun</text><text x="297" y="59">Mar</text><text x="22" y="103">Mié</text>
+                <g class="sketch-hours"><path d="M70 31V25M174 31V25M245 75V69M110 119V113"/><text x="70" y="17">08:00</text><text x="174" y="17">14:30</text><text x="245" y="62">13:00</text><text x="110" y="105">09:00</text></g>
+              </svg>
+              <img src="ilustraciones/universidad.png" alt=""><img src="ilustraciones/trabajo.png" alt="">
+            </div>
+            <figcaption><strong>Mi semana</strong><p>Un trazo continuo cruza las horas del día con mi horario y el volumen de mensajes.</p></figcaption>
+          </figure>
         </div>
       </section>
     </section>
-    <section id="prototipado" aria-label="Prototipado" class="empty-page" hidden></section>
+    <section id="prototipado" class="empty-page" hidden><header class="subhead"><h1 tabindex="-1">Prototipado</h1></header></section>
     <section id="datos-page" hidden>
       <nav class="scope-nav" id="scope-nav" aria-label="Ámbitos de los datos"></nav>
       <div class="subhead data-head"><p class="meta">Datos de WhatsApp</p><h1 id="scope-title" tabindex="-1">Todo</h1><p id="scope-note"></p></div>

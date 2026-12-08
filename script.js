@@ -498,6 +498,7 @@ const scopeLinks = [...scopes, {name: 'Todo', slug: ''}].map(area => {
 const pageLinks = [...document.querySelectorAll('.site-header nav a')];
 let shownPage;
 let shownScope;
+const chapterSlugs = ['palabras', 'mensajes', 'respuesta', 'semana'];
 
 function chapterPosition() {
   const chapters = [...dataStory.children];
@@ -528,10 +529,12 @@ function scopeAt(area) {
 }
 
 function route() {
-  const [requested, slug] = location.hash.slice(1).split('/');
+  const [requested, slug, chapterSlug] = location.hash.slice(1).split('/');
   const page = ['inicio', 'proyecto', 'narrativa', 'datos'].includes(requested) ? requested : 'inicio';
   const area = scopes.find(entry => entry.slug === slug);
-  if (page === shownPage && (page !== 'datos' || area?.slug === shownScope)) return;
+  const chapterIndex = page === 'datos' ? chapterSlugs.indexOf(chapterSlug) : -1;
+  const sameView = page === shownPage && (page !== 'datos' || area?.slug === shownScope);
+  if (sameView && chapterIndex < 0) return;
   const position = shownPage === 'datos' && page === 'datos' ? chapterPosition() : null;
   const hadPage = Boolean(shownPage);
   const pageChanged = page !== shownPage;
@@ -540,10 +543,16 @@ function route() {
     if (link.hash === '#' + page) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
   }
-  if (page === 'datos') scopeAt(area);
+  if (page === 'datos' && !sameView) scopeAt(area);
   shownPage = page;
   shownScope = area?.slug;
-  if (position) {
+  if (chapterIndex >= 0) {
+    const chapter = dataStory.children[chapterIndex];
+    window.scrollTo(0, window.scrollY + chapter.getBoundingClientRect().top - stickyDataHeight());
+    const heading = chapter.querySelector('h2');
+    heading.tabIndex = -1;
+    heading.focus({preventScroll: true});
+  } else if (position) {
     const chapter = dataStory.children[position.index];
     const y = chapter
       ? window.scrollY + chapter.getBoundingClientRect().top - stickyDataHeight() + position.fraction * chapter.offsetHeight

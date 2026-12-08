@@ -7,12 +7,12 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mona+Sans:wght@400;500;600;700;900&display=swap">
-  <link rel="stylesheet" href="style.css?v=logotipo">
+  <link rel="stylesheet" href="style.css?v=proyecto-narrativa">
   <script defer src="https://cdn.jsdelivr.net/npm/p5@2.3.4/lib/p5.min.js"></script>
   <script defer src="chat-data.js"></script>
   <script defer src="clock-sketch.js?v=mona-site"></script>
   <script defer src="weekly-story.js?v=8"></script>
-  <script defer src="script.js?v=logotipo"></script>
+  <script defer src="script.js?v=proyecto-narrativa"></script>
 </head>
 <body>
   <header class="site-header">
@@ -35,8 +35,79 @@
         </figure>
       </div>
     </section>
-    <section id="proyecto" hidden><div class="subhead"><p class="meta">Investigación personal</p><h1 tabindex="-1">Proyecto</h1><p>¿Cómo cambia mi lenguaje digital dependiendo del momento del día?</p></div><div class="body grid"><aside class="side"><h2>La muestra</h2><p class="copy">Nueve conversaciones de cinco ámbitos. Las fechas de las exportaciones se interpretan en formato mes/día/año. Los chats tienen periodos de cobertura distintos.</p></aside><div class="main"><h2>Qué observo</h2><p class="copy">La hora a la que escribo, las palabras que uso, el tipo de mensaje y cómo se suceden las respuestas en cada conversación.</p><div class="editorial-block"><h3>Conversaciones por ámbito</h3><table><thead><tr><th>Ámbito</th><th>Conversaciones</th></tr></thead><tbody><tr><td>Trabajo</td><td>2</td></tr><tr><td>Universidad</td><td>2</td></tr><tr><td>Familia</td><td>2</td></tr><tr><td>Voluntariado</td><td>1</td></tr><tr><td>Amistades</td><td>2</td></tr></tbody></table></div><div class="editorial-block"><h3>Cómo se calculan las métricas</h3><p>Cada mensaje se agrupa según la hora y el día de la semana de la exportación. Las respuestas se agrupan por la hora del mensaje propio. La extensión se mide en caracteres Unicode de los mensajes de texto propios. El ritmo se estima con la media de los minutos entre un mensaje recibido y el siguiente mensaje consecutivo, cuando lo envío yo. Las pausas pueden incluir tiempo fuera de WhatsApp.</p><p>Los avisos del sistema quedan fuera. Los registros identificados como multimedia o mensajes eliminados se cuentan como actividad cuando tienen autor, y quedan fuera del cálculo de longitud. Las diferencias de cobertura entre chats afectan a los totales. La formalidad queda como pregunta cualitativa.</p></div></div></div></section>
-    <section id="narrativa" hidden><div class="subhead"><p class="meta">Lenguaje visual</p><h1 tabindex="-1">Narrativa</h1><p>La hora ordena la exploración. Primero se ve el día completo. Al entrar en un ámbito, el relato pasa de las palabras que uso al ritmo de mi semana.</p></div><div class="body grid"><div class="main"><div class="scene-nav" role="group" aria-label="Explorar la narrativa"><button type="button" data-scene="0" aria-pressed="true" aria-controls="scene-0">Contraste</button><button type="button" data-scene="1" aria-pressed="false" aria-controls="scene-1">Ritmo y conexión</button><button type="button" data-scene="2" aria-pressed="false" aria-controls="scene-2">Referentes</button></div><div class="editorial-block scene" id="scene-0"><h3>Contraste</h3><p>El blanco roto da espacio a las visualizaciones. El verde marca títulos y distingue los ámbitos. El negro sostiene la lectura.</p><div class="swatches"><b>Verde · #345447</b><b>Blanco roto</b><b>Negro · #000000</b></div></div><div class="editorial-block scene" id="scene-1" hidden><h3>Ritmo y conexión</h3><p>El reloj introduce la dimensión temporal. El reloj compara el volumen de cada hora. En Datos, el recorrido va del vocabulario a la semana y permite cambiar de ámbito en el mismo punto del relato.</p></div><div class="editorial-block scene sources" id="scene-2" hidden><h3>Referentes</h3><p>La información se descubre por capas, una idea explorada en <a href="https://pudding.cool/2026/07/essential-words/">Essential Words</a>. La traducción visual de un hábito de escritura toma como punto de partida <a href="https://pudding.cool/2019/10/laugh/">Laughing OnLine</a>. La presencia tipográfica y la composición de la portada se inspiran en <a href="https://demofestival.com/">DEMO Festival</a>.</p></div></div></div></section>
+    <section id="proyecto" class="editorial-page" hidden>
+      <header class="subhead editorial-hero">
+        <p class="meta">Investigación personal</p>
+        <h1 tabindex="-1">Proyecto</h1>
+        <p class="editorial-lead">¿Cómo cambia mi lenguaje digital dependiendo del momento del día?</p>
+        <p>En WhatsApp quedan registradas las horas a las que escribo. Al cruzarlas con distintas conversaciones, puedo observar cuándo escribo más, qué palabras repito y cómo cambia mi ritmo de respuesta.</p>
+      </header>
+      <div class="research-questions">
+        <article><h2>¿Qué?</h2><p>Observo cuatro aspectos de mis mensajes: las palabras que uso, la proporción de textos y preguntas, el tiempo que tardo en responder y cuándo escribo a lo largo de la semana.</p></article>
+        <article><h2>¿Quién?</h2><p>El estudio parte de mis mensajes en nueve conversaciones repartidas entre Trabajo, Universidad, Familia, Voluntariado y Amistades. Cada ámbito reúne sus conversaciones.</p></article>
+        <article><h2>¿Cuándo?</h2><p>Uso la hora y el día que figuran en las exportaciones. Las conversaciones cubren periodos distintos y el horario semanal de la web muestra mi rutina habitual.</p></article>
+        <article><h2>¿Por qué?</h2><p>Quiero ver si mi forma de escribir se parece en todos los ámbitos y qué cambia entre una hora y otra o entre un día y otro.</p></article>
+      </div>
+      <section class="editorial-band" aria-labelledby="sample-title">
+        <div><h2 id="sample-title">La muestra</h2><p>Nueve conversaciones en cinco ámbitos.</p></div>
+        <dl class="sample-list">
+          <div><dt>Trabajo</dt><dd>2</dd></div><div><dt>Universidad</dt><dd>2</dd></div>
+          <div><dt>Familia</dt><dd>2</dd></div><div><dt>Voluntariado</dt><dd>1</dd></div>
+          <div><dt>Amistades</dt><dd>2</dd></div>
+        </dl>
+      </section>
+      <section class="editorial-band" aria-labelledby="method-title">
+        <div><h2 id="method-title">Cómo lo analizo</h2><p>Las fechas de las exportaciones se leen en formato mes/día/año. Los avisos del sistema quedan fuera del análisis.</p></div>
+        <div class="editorial-details">
+          <details><summary>Palabras y tipo de mensaje</summary><p>Cuento las apariciones de los términos que conserva el vocabulario de la muestra. Para comparar texto y preguntas, Texto incluye texto simple, texto con emoji y mensajes con enlace. El cálculo deja fuera los registros omitidos y los mensajes compuestos solo de emojis o signos.</p></details>
+          <details><summary>Tiempo de respuesta</summary><p>Mido los minutos entre un mensaje recibido y el siguiente mensaje, cuando lo envío yo. Agrupo las respuestas por la hora en que las envié y calculo la media. Entre un mensaje y otro también puedo haber estado fuera de WhatsApp.</p></details>
+          <details><summary>Actividad semanal</summary><p>Agrupo mis mensajes por día de la semana y hora. Los registros de multimedia o mensajes eliminados cuentan como actividad cuando tienen autor.</p></details>
+        </div>
+      </section>
+      <a class="editorial-next" href="#narrativa">Ver Narrativa <span aria-hidden="true">→</span></a>
+    </section>
+    <section id="narrativa" class="editorial-page" hidden>
+      <header class="subhead editorial-hero">
+        <p class="meta">Lenguaje visual</p>
+        <h1 tabindex="-1">Narrativa</h1>
+        <p class="editorial-lead">Del primer mensaje al ritmo de mi semana.</p>
+        <p>El reloj abre la historia con las 24 horas del día. Después, cada visualización cambia la escala: de una palabra a una conversación, de una respuesta a una semana.</p>
+      </header>
+      <div class="editorial-tabs">
+        <div class="scene-nav" role="group" aria-label="Explorar la narrativa">
+          <button type="button" data-scene="0" aria-pressed="true" aria-controls="scene-0">Identidad visual</button>
+          <button type="button" data-scene="1" aria-pressed="false" aria-controls="scene-1">Recorrido</button>
+          <button type="button" data-scene="2" aria-pressed="false" aria-controls="scene-2">Referentes</button>
+        </div>
+        <section class="narrative-panel" id="scene-0" aria-labelledby="visual-title">
+          <h2 id="visual-title">Identidad visual</h2>
+          <p>El blanco roto deja respirar los datos. El verde marca títulos y selecciones. Los tonos más intensos de la línea semanal indican más actividad.</p>
+          <ul class="editorial-palette">
+            <li><span style="--sample:#345447"></span><strong>Verde</strong><small>#345447</small></li>
+            <li><span style="--sample:var(--paper)"></span><strong>Blanco roto</strong><small>#F6EFE0 en sRGB</small></li>
+            <li><span style="--sample:#000000"></span><strong>Negro</strong><small>#000000</small></li>
+          </ul>
+        </section>
+        <section class="narrative-panel" id="scene-1" aria-labelledby="journey-title" hidden>
+          <h2 id="journey-title">El recorrido por los datos</h2>
+          <div class="editorial-list">
+            <a href="#datos/todo/palabras"><strong>Las palabras que más uso</strong><span>La nube mantiene sus posiciones. El scroll revela qué palabras se repiten y cuál encabeza cada ámbito.</span><span aria-hidden="true">↗</span></a>
+            <a href="#datos/todo/mensajes"><strong>Tipo de mensajes</strong><span>Las letras llenan los vasos según la proporción de textos y preguntas.</span><span aria-hidden="true">↗</span></a>
+            <a href="#datos/todo/respuesta"><strong>Cuánto tardo en responder</strong><span>La carrera compara las medias. Al terminar, puedes mover las figuras para consultar una misma hora.</span><span aria-hidden="true">↗</span></a>
+            <a href="#datos/todo/semana"><strong>Cómo cambia mi semana</strong><span>La línea se dibuja al bajar y reúne mi horario habitual y el volumen de mensajes.</span><span aria-hidden="true">↗</span></a>
+          </div>
+        </section>
+        <section class="narrative-panel" id="scene-2" aria-labelledby="references-title" hidden>
+          <h2 id="references-title">Referentes</h2>
+          <div class="editorial-list">
+            <a href="https://pudding.cool/2026/07/essential-words/"><strong>Essential Words</strong><span>La lectura por capas inspira cómo aparecen las palabras frecuentes durante el scroll.</span><span aria-hidden="true">↗</span></a>
+            <a href="https://pudding.cool/2019/10/laugh/"><strong>Laughing OnLine</strong><span>La visualización de un hábito de escritura sirve de punto de partida para mirar mis propios mensajes.</span><span aria-hidden="true">↗</span></a>
+            <a href="https://demofestival.com/"><strong>DEMO Festival</strong><span>Su presencia tipográfica inspira el peso del título y la composición de la portada.</span><span aria-hidden="true">↗</span></a>
+          </div>
+        </section>
+      </div>
+      <a class="editorial-next" href="#datos">Explorar Datos <span aria-hidden="true">→</span></a>
+    </section>
     <section id="datos-page" hidden>
       <nav class="scope-nav" id="scope-nav" aria-label="Ámbitos de los datos"></nav>
       <div class="subhead data-head"><p class="meta">Datos de WhatsApp</p><h1 id="scope-title" tabindex="-1">Todo</h1><p id="scope-note"></p></div>

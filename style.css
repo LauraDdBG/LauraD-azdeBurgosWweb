@@ -424,3 +424,70 @@ th, td { padding: .45em .65em; border-bottom: 1px solid var(--line); }
   .week-change > span { bottom: 30px; transform: translateX(-50%) rotate(-90deg); }
   .week-hour-detail { font-size: 12px; }
 }
+
+.editorial-hero { padding-bottom: clamp(2.5rem, 6vw, 5rem); }
+.editorial-hero h1 { margin-bottom: .35em; }
+.editorial-lead {
+  max-width: 20ch;
+  color: var(--green);
+  font-size: clamp(2rem, 4.7vw, 3.75rem);
+  font-weight: 700;
+  letter-spacing: -.065em;
+  line-height: 1.04;
+}
+.editorial-lead + p { max-width: 61ch; margin-top: 1.25rem; }
+.research-questions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border-bottom: 1px solid var(--line);
+}
+.research-questions article { padding: clamp(1.3rem, 4vw, 3rem); }
+.research-questions article:nth-child(odd) { border-right: 1px solid var(--line); padding-left: 0; }
+.research-questions article:nth-child(-n+2) { border-bottom: 1px solid var(--line); }
+.research-questions h2, .editorial-band h2 { font-size: var(--subheading-size); letter-spacing: var(--subheading-spacing); }
+.research-questions p, .editorial-band h2 + p { margin-top: .65rem; max-width: 46ch; }
+.editorial-band {
+  display: grid;
+  grid-template-columns: minmax(0, .75fr) minmax(0, 1.25fr);
+  align-items: start;
+  gap: 1.4rem clamp(1rem, 6vw, 5rem);
+  padding: clamp(1.8rem, 5vw, 4rem) 0;
+  border-bottom: 1px solid var(--line);
+}
+.sample-list { margin: 0; }
+.sample-list > div { display: flex; justify-content: space-between; gap: .75rem; padding: .5rem 0; border-top: 1px solid var(--line); }
+.sample-list > div:last-child { border-bottom: 1px solid var(--line); }
+.sample-list dd { margin: 0; color: var(--green); font-weight: 700; }
+.editorial-details details { margin: 0; padding: .65rem 0; border-top: 1px solid var(--line); }
+.editorial-details details:last-child { border-bottom: 1px solid var(--line); }
+.editorial-details summary { font-weight: 700; color: var(--green); }
+.editorial-details p { max-width: 60ch; margin: .55rem 0 .2rem; }
+.editorial-tabs { padding-top: 1.25rem; }
+.editorial-tabs .scene-nav { gap: .5rem; }
+.editorial-tabs .scene-nav button {
+  padding: .55em 1em;
+  border: 1px solid var(--line);
+  border-radius: 100vw;
+  color: var(--green);
+}
+.editorial-tabs .scene-nav [aria-pressed=true] { border-color: var(--green); color: var(--paper); background: var(--green); }
+.narrative-panel { padding: 2rem 0; border-bottom: 1px solid var(--line); }
+.narrative-panel h2 { font-size: var(--subheading-size); letter-spacing: var(--subheading-spacing); }
+.narrative-panel h2 + p { max-width: 64ch; margin-top: .7rem; }
+.editorial-palette { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .65rem; padding: 0; margin: 1.2rem 0 0; list-style: none; }
+.editorial-palette li { display: grid; gap: .1rem; }
+.editorial-palette li > span { display: block; min-height: clamp(2.2rem, 10vw, 6rem); background: var(--sample); border: 1px solid var(--line); }
+.editorial-palette small { font-size: var(--label-size); }
+.editorial-list { margin-top: .85rem; }
+.editorial-list a { display: grid; grid-template-columns: minmax(0, .95fr) minmax(0, 1.25fr) auto; align-items: baseline; gap: .35rem 1rem; padding: .75rem 0; border-top: 1px solid var(--line); text-decoration: none; }
+.editorial-list a:hover strong, .editorial-next:hover { text-decoration: underline; }
+.editorial-list strong, .editorial-list a > span:last-child, .editorial-next { color: var(--green); }
+.editorial-next { display: inline-flex; gap: .45rem; margin-top: 1.25rem; font-weight: 700; }
+@media (max-width: 640px) {
+  .research-questions, .editorial-band { grid-template-columns: 1fr; }
+  .research-questions article, .research-questions article:nth-child(odd) { padding-inline: 0; border-right: 0; }
+  .research-questions article:not(:last-child) { border-bottom: 1px solid var(--line); }
+  .editorial-list a { grid-template-columns: minmax(0, 1fr) auto; }
+  .editorial-list a > span:nth-child(2) { grid-row: 2; }
+  .editorial-list a > span:last-child { grid-column: 2; grid-row: 1; }
+}

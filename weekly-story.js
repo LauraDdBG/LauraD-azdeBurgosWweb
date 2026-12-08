@@ -164,7 +164,9 @@ function weeklyTrace(route, rows, weekly) {
       distance = part.start + progress * span;
       if (progress < 1) break;
     }
-    if (reduceMotion.matches) distance = total;
+    const scroller = document.scrollingElement;
+    const atBottom = scroller.scrollHeight - scroller.clientHeight - scroller.scrollTop <= 2;
+    if (reduceMotion.matches || atBottom) distance = total;
     pen.style.strokeDashoffset = 1 - distance / total;
     rows.forEach(({badge}, day) => {
       const threshold = day ? geometry[day - 1].badgeAt : 1;

@@ -526,13 +526,13 @@ th, td { padding: .45em .65em; border-bottom: 1px solid var(--line); }
 }
 .value-option.selected { color: var(--green); font-weight: 700; transform: scale(1.19); }
 .value-wheel:focus-visible { outline-offset: -3px; }
-.tone-list { align-self: center; width: min(100%, 40rem); display: grid; gap: clamp(.85rem, 2.2svh, 1.65rem); margin-inline: auto; }
+.tone-list { align-self: center; width: min(100%, 40rem); display: grid; gap: 22px; margin-inline: auto; }
 .tone-row span:first-child { text-align: left; }
 .tone-row { display: grid; grid-template-columns: minmax(6ch, 1fr) minmax(4rem, 2fr) minmax(7ch, 1fr); align-items: center; gap: .55rem; }
 .tone-row span:last-child { text-align: right; }
-.tone-row input { appearance: none; width: 100%; margin: 0; height: 2rem; background: transparent; cursor: ew-resize; }
-.tone-row input::-webkit-slider-runnable-track { height: 2px; background: var(--green); }
-.tone-row input::-moz-range-track { height: 2px; background: var(--green); }
+.tone-row input { --tone-line-width: 2px; appearance: none; width: 100%; margin: 0; height: 40px; background: transparent; cursor: ew-resize; }
+.tone-row input::-webkit-slider-runnable-track { height: var(--tone-line-width); background: var(--green); }
+.tone-row input::-moz-range-track { height: var(--tone-line-width); background: var(--green); }
 .tone-row input::-webkit-slider-thumb { appearance: none; width: 16px; height: 16px; margin-top: -7px; border: 1px solid #a4aa98; border-radius: 50%; background: var(--soft); }
 .tone-row input::-moz-range-thumb { box-sizing: border-box; width: 16px; height: 16px; border: 1px solid #a4aa98; border-radius: 50%; background: var(--soft); }
 .tone-row input.tone-match::-webkit-slider-thumb { border-color: var(--green); background: var(--green); }

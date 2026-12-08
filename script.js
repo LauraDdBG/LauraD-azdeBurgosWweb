@@ -498,6 +498,7 @@ const scopeLinks = [...scopes, {name: 'Todo', slug: ''}].map(area => {
 const pageLinks = [...document.querySelectorAll('.site-header nav a')];
 let shownPage;
 let shownScope;
+let shownProject;
 const chapterSlugs = ['palabras', 'mensajes', 'respuesta', 'semana'];
 
 function chapterPosition() {
@@ -530,22 +531,29 @@ function scopeAt(area) {
 
 function route() {
   const [requested, slug, chapterSlug] = location.hash.slice(1).split('/');
-  const page = ['inicio', 'proyecto', 'narrativa', 'datos'].includes(requested) ? requested : 'inicio';
+  const pages = ['inicio', 'proyecto', 'conceptualizacion', 'prototipado', 'datos'];
+  const page = requested === 'narrativa' ? 'proyecto' : pages.includes(requested) ? requested : 'inicio';
+  const projectPane = requested === 'narrativa' ? 'narrativa' : projectSections.includes(slug) ? slug : 'pregunta';
   const area = scopes.find(entry => entry.slug === slug);
   const chapterIndex = page === 'datos' ? chapterSlugs.indexOf(chapterSlug) : -1;
-  const sameView = page === shownPage && (page !== 'datos' || area?.slug === shownScope);
+  const sameView = page === shownPage &&
+    (page !== 'datos' || area?.slug === shownScope) &&
+    (page !== 'proyecto' || projectPane === shownProject);
   if (sameView && chapterIndex < 0) return;
   const position = shownPage === 'datos' && page === 'datos' ? chapterPosition() : null;
   const hadPage = Boolean(shownPage);
+  const projectChanged = page === 'proyecto' && projectPane !== shownProject;
   const pageChanged = page !== shownPage;
-  for (const panel of ['inicio', 'proyecto', 'narrativa', 'datos']) get(panel === 'datos' ? 'datos-page' : panel).hidden = panel !== page;
+  for (const panel of pages) get(panel === 'datos' ? 'datos-page' : panel).hidden = panel !== page;
   for (const link of pageLinks) {
     if (link.hash === '#' + page) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
   }
+  if (page === 'proyecto') showProjectPane(projectPane);
   if (page === 'datos' && !sameView) scopeAt(area);
   shownPage = page;
   shownScope = area?.slug;
+  shownProject = page === 'proyecto' ? projectPane : undefined;
   if (chapterIndex >= 0) {
     const chapter = dataStory.children[chapterIndex];
     window.scrollTo(0, window.scrollY + chapter.getBoundingClientRect().top - stickyDataHeight());
@@ -560,25 +568,20 @@ function route() {
     window.scrollTo(0, y);
   } else {
     window.scrollTo(0, 0);
-    if (hadPage && pageChanged) get(page === 'datos' ? 'datos-page' : page).querySelector('h1').focus({preventScroll: true});
+    if (hadPage && (pageChanged || projectChanged)) {
+      const container = page === 'datos' ? 'datos-page' : page === 'proyecto' ? 'project-' + projectPane : page;
+      get(container).querySelector('h1')?.focus({preventScroll: true});
+    }
   }
   if (page === 'datos') {
     updateWords?.();
     updateWeek?.();
   }
+  if (shownProject === 'narrativa') updateProjectNarrative();
 }
 
-for (const button of document.querySelectorAll('[data-scene]')) {
-  button.addEventListener('click', () => {
-    for (const candidate of document.querySelectorAll('[data-scene]')) {
-      const current = candidate === button;
-      candidate.setAttribute('aria-pressed', String(current));
-      get(candidate.getAttribute('aria-controls')).hidden = !current;
-    }
-  });
-}
 function refreshDataStories() {
-  if (shownPage !== 'datos' || pendingFrame) return;
+  if ((shownPage !== 'datos' && shownProject !== 'narrativa') || pendingFrame) return;
   pendingFrame = true;
   requestAnimationFrame(() => {
     pendingFrame = false;
@@ -586,6 +589,7 @@ function refreshDataStories() {
       updateWords?.();
       updateWeek?.();
     }
+    if (shownProject === 'narrativa') updateProjectNarrative();
   });
 }
 
@@ -596,4 +600,5 @@ syncHeaderHeight();
 if (typeof ResizeObserver !== 'undefined') new ResizeObserver(syncHeaderHeight).observe(siteHeader);
 window.addEventListener('resize', syncHeaderHeight);
 initClock();
+initProject();
 route();

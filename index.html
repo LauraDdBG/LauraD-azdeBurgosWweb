@@ -7,18 +7,19 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mona+Sans:wght@400;500;600;700;900&display=swap">
-  <link rel="stylesheet" href="style.css?v=proyecto-narrativa">
+  <link rel="stylesheet" href="style.css?v=investigacion">
   <script defer src="https://cdn.jsdelivr.net/npm/p5@2.3.4/lib/p5.min.js"></script>
   <script defer src="chat-data.js"></script>
   <script defer src="clock-sketch.js?v=mona-site"></script>
   <script defer src="weekly-story.js?v=8"></script>
-  <script defer src="script.js?v=proyecto-narrativa"></script>
+  <script defer src="project-story.js?v=1"></script>
+  <script defer src="script.js?v=investigacion"></script>
 </head>
 <body>
   <header class="site-header">
     <a class="brand" href="#inicio"><img src="logotipo-ldbg.png" width="36" height="36" alt=""><span>A qué hora escribo</span></a>
     <nav aria-label="Navegación principal">
-      <a href="#inicio">Inicio</a><a href="#proyecto">Proyecto</a><a href="#narrativa">Narrativa</a><a href="#datos">Datos</a>
+      <a href="#inicio">Inicio</a><a href="#proyecto">Proyecto</a><a href="#conceptualizacion">Conceptualización</a><a href="#prototipado">Prototipado</a><a href="#datos">Datos</a>
     </nav>
   </header>
   <main>
@@ -35,79 +36,108 @@
         </figure>
       </div>
     </section>
-    <section id="proyecto" class="editorial-page" hidden>
-      <header class="subhead editorial-hero">
-        <p class="meta">Investigación personal</p>
-        <h1 tabindex="-1">Proyecto</h1>
-        <p class="editorial-lead">¿Cómo cambia mi lenguaje digital dependiendo del momento del día?</p>
-        <p>En WhatsApp quedan registradas las horas a las que escribo. Al cruzarlas con distintas conversaciones, puedo observar cuándo escribo más, qué palabras repito y cómo cambia mi ritmo de respuesta.</p>
-      </header>
-      <div class="research-questions">
-        <article><h2>¿Qué?</h2><p>Observo cuatro aspectos de mis mensajes: las palabras que uso, la proporción de textos y preguntas, el tiempo que tardo en responder y cuándo escribo a lo largo de la semana.</p></article>
-        <article><h2>¿Quién?</h2><p>El estudio parte de mis mensajes en nueve conversaciones repartidas entre Trabajo, Universidad, Familia, Voluntariado y Amistades. Cada ámbito reúne sus conversaciones.</p></article>
-        <article><h2>¿Cuándo?</h2><p>Uso la hora y el día que figuran en las exportaciones. Las conversaciones cubren periodos distintos y el horario semanal de la web muestra mi rutina habitual.</p></article>
-        <article><h2>¿Por qué?</h2><p>Quiero ver si mi forma de escribir se parece en todos los ámbitos y qué cambia entre una hora y otra o entre un día y otro.</p></article>
-      </div>
-      <section class="editorial-band" aria-labelledby="sample-title">
-        <div><h2 id="sample-title">La muestra</h2><p>Nueve conversaciones en cinco ámbitos.</p></div>
-        <dl class="sample-list">
-          <div><dt>Trabajo</dt><dd>2</dd></div><div><dt>Universidad</dt><dd>2</dd></div>
-          <div><dt>Familia</dt><dd>2</dd></div><div><dt>Voluntariado</dt><dd>1</dd></div>
-          <div><dt>Amistades</dt><dd>2</dd></div>
-        </dl>
-      </section>
-      <section class="editorial-band" aria-labelledby="method-title">
-        <div><h2 id="method-title">Cómo lo analizo</h2><p>Las fechas de las exportaciones se leen en formato mes/día/año. Los avisos del sistema quedan fuera del análisis.</p></div>
-        <div class="editorial-details">
-          <details><summary>Palabras y tipo de mensaje</summary><p>Cuento las apariciones de los términos que conserva el vocabulario de la muestra. Para comparar texto y preguntas, Texto incluye texto simple, texto con emoji y mensajes con enlace. El cálculo deja fuera los registros omitidos y los mensajes compuestos solo de emojis o signos.</p></details>
-          <details><summary>Tiempo de respuesta</summary><p>Mido los minutos entre un mensaje recibido y el siguiente mensaje, cuando lo envío yo. Agrupo las respuestas por la hora en que las envié y calculo la media. Entre un mensaje y otro también puedo haber estado fuera de WhatsApp.</p></details>
-          <details><summary>Actividad semanal</summary><p>Agrupo mis mensajes por día de la semana y hora. Los registros de multimedia o mensajes eliminados cuentan como actividad cuando tienen autor.</p></details>
+    <section id="proyecto" class="project-page" hidden>
+      <nav class="project-nav scene-nav" aria-label="Apartados de Proyecto">
+        <a href="#proyecto/pregunta">Pregunta de investigación</a>
+        <a href="#proyecto/referentes">Referentes</a>
+        <a href="#proyecto/narrativa">Narrativa</a>
+        <a href="#proyecto/datos">Datos</a>
+        <a href="#proyecto/conclusiones">Conclusiones</a>
+      </nav>
+      <section id="project-pregunta" class="project-pane" hidden>
+        <header class="subhead"><h1 tabindex="-1">Pregunta de investigación</h1></header>
+        <div class="project-question">
+          <h2>¿Cómo cambia mi lenguaje digital dependiendo del momento del día?</h2>
+          <p>A partir de los datos recogidos de WhatsApp, analizar cómo mis conversaciones cambian en cada ámbito y momento del día. ¿Son conversaciones más extensas o más breves, contestaciones más seguidas o más pausadas, más formales o informales…?</p>
+        </div>
+        <div class="project-reading">
+          <p>Para poder comprender los datos recogidos, empezaré explicando quién soy, a qué dedico mi tiempo y cuáles son los datos concretos que he recopilado.</p>
+          <p>Soy Laura, estudiante universitaria de Diseño. De lunes a viernes, aproximadamente de 9:00 h a 13:00 h, asisto a la universidad. Después, comienzo mi jornada laboral a las 14:30 h. Los lunes y miércoles termino a las 16:00 h, mientras que los martes y jueves finalizo sobre las 21:00 h. Los horarios de los viernes varían según la semana, aunque siempre comienzo a trabajar alrededor de las 16:30 h.</p>
+          <p>Durante los fines de semana, dedico parte de mi tiempo a un voluntariado como monitora de esplai. La mayoría de las reuniones relacionadas con este voluntariado se concentran los miércoles por la tarde.</p>
+          <p>Teniendo en cuenta esta información personal, los datos recogidos de mis conversaciones de WhatsApp pueden estar directamente relacionados con mi rutina y mis actividades cotidianas. Sin embargo, cabe destacar que estos datos se han recopilado desde enero de 2024, un periodo durante el cual mis horarios han podido experimentar algunas variaciones, especialmente durante los meses de verano, cuando sigo una rutina diferente.</p>
+          <p>Para llevar a cabo esta investigación, he seleccionado un grupo y una conversación privada de cada uno de los principales ámbitos de mi vida: trabajo, universidad, familia y amistades. He excluido el voluntariado como categoría independiente, puesto que las conversaciones privadas de este ámbito también son relaciones de amistad. De la misma manera, cabe destacar que algunos de los grupos o conversaciones seleccionados podrían pertenecer a más de una categoría, debido a la relación existente entre los diferentes ámbitos de mi vida personal.</p>
         </div>
       </section>
-      <a class="editorial-next" href="#narrativa">Ver Narrativa <span aria-hidden="true">→</span></a>
-    </section>
-    <section id="narrativa" class="editorial-page" hidden>
-      <header class="subhead editorial-hero">
-        <p class="meta">Lenguaje visual</p>
-        <h1 tabindex="-1">Narrativa</h1>
-        <p class="editorial-lead">Del primer mensaje al ritmo de mi semana.</p>
-        <p>El reloj abre la historia con las 24 horas del día. Después, cada visualización cambia la escala: de una palabra a una conversación, de una respuesta a una semana.</p>
-      </header>
-      <div class="editorial-tabs">
-        <div class="scene-nav" role="group" aria-label="Explorar la narrativa">
-          <button type="button" data-scene="0" aria-pressed="true" aria-controls="scene-0">Identidad visual</button>
-          <button type="button" data-scene="1" aria-pressed="false" aria-controls="scene-1">Recorrido</button>
-          <button type="button" data-scene="2" aria-pressed="false" aria-controls="scene-2">Referentes</button>
+      <section id="project-referentes" class="project-pane" hidden>
+        <header class="subhead"><h1 tabindex="-1">Referentes</h1></header>
+        <div class="reference-gallery">
+          <button type="button" class="reference-card" data-reference="0"><img src="referentes/essential-words.jpg" alt=""><span>Essential Words</span></button>
+          <button type="button" class="reference-card" data-reference="1"><img src="referentes/rain.jpg" alt=""><span>Where Will You Need Your Umbrella?</span></button>
+          <button type="button" class="reference-card" data-reference="2"><img src="referentes/laugh.png" alt=""><span>Reír en línea</span></button>
+          <button type="button" class="reference-card" data-reference="3"><img src="referentes/demo.webp" alt=""><span>DEMO Festival</span></button>
         </div>
-        <section class="narrative-panel" id="scene-0" aria-labelledby="visual-title">
-          <h2 id="visual-title">Identidad visual</h2>
-          <p>El blanco roto deja respirar los datos. El verde marca títulos y selecciones. Los tonos más intensos de la línea semanal indican más actividad.</p>
-          <ul class="editorial-palette">
-            <li><span style="--sample:#345447"></span><strong>Verde</strong><small>#345447</small></li>
-            <li><span style="--sample:var(--paper)"></span><strong>Blanco roto</strong><small>#F6EFE0 en sRGB</small></li>
-            <li><span style="--sample:#000000"></span><strong>Negro</strong><small>#000000</small></li>
-          </ul>
-        </section>
-        <section class="narrative-panel" id="scene-1" aria-labelledby="journey-title" hidden>
-          <h2 id="journey-title">El recorrido por los datos</h2>
-          <div class="editorial-list">
-            <a href="#datos/todo/palabras"><strong>Las palabras que más uso</strong><span>La nube mantiene sus posiciones. El scroll revela qué palabras se repiten y cuál encabeza cada ámbito.</span><span aria-hidden="true">↗</span></a>
-            <a href="#datos/todo/mensajes"><strong>Tipo de mensajes</strong><span>Las letras llenan los vasos según la proporción de textos y preguntas.</span><span aria-hidden="true">↗</span></a>
-            <a href="#datos/todo/respuesta"><strong>Cuánto tardo en responder</strong><span>La carrera compara las medias. Al terminar, puedes mover las figuras para consultar una misma hora.</span><span aria-hidden="true">↗</span></a>
-            <a href="#datos/todo/semana"><strong>Cómo cambia mi semana</strong><span>La línea se dibuja al bajar y reúne mi horario habitual y el volumen de mensajes.</span><span aria-hidden="true">↗</span></a>
+        <div class="project-reading">
+          <p>A partir del análisis de los referentes seleccionados, he podido ampliar mi perspectiva sobre los diferentes métodos de interacción web, así como descubrir nuevas formas de representación y visualización de datos. Este proceso de investigación me ha permitido comprender cómo los recursos gráficos y visuales pueden adaptarse a la temática de cada proyecto, facilitando la comprensión de la información y generando una experiencia más atractiva y dinámica para el usuario.</p>
+          <p>En particular, el referente DEMO Festival ha sido una de las principales fuentes de inspiración para la dirección estética de mi proyecto. De este he tomado como referencia la presentación de la página web, su composición visual y la manera en la que incorpora el movimiento y la interacción.</p>
+        </div>
+        <dialog id="reference-dialog" class="reference-dialog" aria-labelledby="reference-title">
+          <form method="dialog"><button class="reference-close" aria-label="Cerrar ficha">×</button></form>
+          <img id="reference-preview" alt="">
+          <div class="reference-copy"><h2 id="reference-title"></h2><a id="reference-link" target="_blank" rel="noopener">Visitar el proyecto ↗</a></div>
+        </dialog>
+      </section>
+      <section id="project-narrativa" class="project-pane" hidden>
+        <header class="subhead"><h1 tabindex="-1">Narrativa</h1></header>
+        <div class="narrative-scroll">
+          <div class="narrative-stage">
+            <article data-narrative-step><h2>¿Qué?</h2><p>Analizar a qué dedico mi tiempo en WhatsApp y cómo mis conversaciones varían según el momento del día y las diferentes personas.</p></article>
+            <article data-narrative-step hidden><h2>¿Quién?</h2><p>A partir de mis propias conversaciones de WhatsApp con diferentes personas que están implicadas en diferentes ámbitos.</p></article>
+            <article data-narrative-step hidden><h2>¿Cuándo?</h2><p>Recogiendo todos los datos desde el 1 de enero de 2024 hasta la actualidad. Analizando los mensajes según la franja horaria.</p></article>
+            <article data-narrative-step hidden><h2>¿Por qué?</h2><p>Para poder investigar sobre los diferentes patrones de conducta, diferenciando el momento y la persona.</p></article>
           </div>
+          <div class="narrative-spacers" aria-hidden="true"><div></div><div></div><div></div></div>
+        </div>
+        <section class="project-chapter"><h2>Valores</h2><div class="value-wheels" id="value-wheels"></div></section>
+        <section class="project-chapter"><h2>Tono</h2><div class="tone-list" id="tone-list"></div></section>
+        <section class="project-chapter"><h2>Preguntas abiertas para la conceptualización</h2>
+          <ol class="open-questions">
+            <li>¿Qué historia quiero contar con estos datos?</li>
+            <li>¿Cómo puedo despertar la curiosidad del usuario?</li>
+            <li>¿Qué dicen mis datos sobre mí?</li>
+            <li>¿Cómo puedo representar visualmente una conversación?</li>
+            <li>¿Qué dicen mis datos sobre mí?</li>
+          </ol>
         </section>
-        <section class="narrative-panel" id="scene-2" aria-labelledby="references-title" hidden>
-          <h2 id="references-title">Referentes</h2>
-          <div class="editorial-list">
-            <a href="https://pudding.cool/2026/07/essential-words/"><strong>Essential Words</strong><span>La lectura por capas inspira cómo aparecen las palabras frecuentes durante el scroll.</span><span aria-hidden="true">↗</span></a>
-            <a href="https://pudding.cool/2019/10/laugh/"><strong>Laughing OnLine</strong><span>La visualización de un hábito de escritura sirve de punto de partida para mirar mis propios mensajes.</span><span aria-hidden="true">↗</span></a>
-            <a href="https://demofestival.com/"><strong>DEMO Festival</strong><span>Su presencia tipográfica inspira el peso del título y la composición de la portada.</span><span aria-hidden="true">↗</span></a>
-          </div>
-        </section>
-      </div>
-      <a class="editorial-next" href="#datos">Explorar Datos <span aria-hidden="true">→</span></a>
+      </section>
+      <section id="project-datos" class="project-pane" hidden>
+        <header class="subhead"><h1 tabindex="-1">Datos</h1></header>
+        <div id="research-charts" class="research-charts"></div>
+      </section>
+      <section id="project-conclusiones" class="project-pane" hidden>
+        <header class="subhead"><h1 tabindex="-1">Conclusiones</h1></header>
+        <div class="project-reading conclusion-reading">
+          <p>A partir de la recopilación, el análisis y la visualización de los datos obtenidos de mis conversaciones de WhatsApp, he podido adquirir una mayor conciencia sobre mis hábitos comunicativos y comprender cómo mi comportamiento digital varía a lo largo del día.</p>
+          <p>Uno de los resultados más significativos de la investigación es la distribución desigual de los mensajes según la franja horaria. Se observa una actividad comunicativa que aumenta progresivamente durante el día, alcanzando su punto máximo entre las 18:00 y las 00:00. Esta franja concentra aproximadamente el 45 % de los mensajes propios analizados, mientras que durante la madrugada la actividad disminuye considerablemente.</p>
+          <p>En cuanto a la tipología de los mensajes, predomina el uso del texto escrito en todas las franjas horarias. Sin embargo, se aprecia una ligera disminución de su proporción a medida que avanza el día, acompañada de un aumento del porcentaje de preguntas. Estos resultados permiten identificar pequeñas variaciones en mi forma de comunicarme según el momento del día.</p>
+          <p>Más allá de los resultados cuantitativos, este proyecto me ha permitido reflexionar sobre mi propia identidad digital y sobre cómo una actividad tan cotidiana como escribir mensajes puede convertirse en una fuente de información sobre mi comportamiento.</p>
+          <p>En definitiva, esta investigación demuestra cómo la visualización de datos puede convertirse en una herramienta de autoconocimiento, permitiendo identificar patrones de comportamiento que habitualmente pasan desapercibidos y generando una nueva perspectiva sobre nuestra manera de comunicarnos y relacionarnos a través de los medios digitales.</p>
+        </div>
+      </section>
     </section>
+    <section id="conceptualizacion" hidden>
+      <header class="subhead"><h1 tabindex="-1">Conceptualización</h1></header>
+      <section class="project-chapter" aria-labelledby="concept-colors">
+        <h2 id="concept-colors">Colores</h2>
+        <ul class="editorial-palette">
+          <li><span style="--sample:#345447"></span><strong>Verde</strong><small>#345447</small></li>
+          <li><span style="--sample:var(--paper)"></span><strong>Blanco roto</strong><small>#F6EFE0 en sRGB</small></li>
+          <li><span style="--sample:#000000"></span><strong>Negro</strong><small>#000000</small></li>
+        </ul>
+        <ul class="concept-scale" aria-label="Verdes de las visualizaciones">
+          <li style="--sample:#264c3d">#264C3D</li><li style="--sample:#4d765d">#4D765D</li><li style="--sample:#718d59">#718D59</li><li style="--sample:#9da867">#9DA867</li><li style="--sample:#b2c7a2">#B2C7A2</li>
+        </ul>
+      </section>
+      <section class="project-chapter" aria-labelledby="concept-font"><h2 id="concept-font">Tipografía</h2><p class="concept-font">Mona Sans</p><p>Black en portada, Bold en títulos y Regular en lectura.</p></section>
+      <section class="project-chapter" aria-labelledby="concept-sketches"><h2 id="concept-sketches">Bocetos de Datos</h2>
+        <div class="sketch-grid">
+          <figure><div class="sketch sketch-words" aria-hidden="true"><span>porque</span><span>estoy</span><strong>no</strong><span>casa</span><span>después</span></div><figcaption><strong>Palabras</strong><p>Una retícula conserva la posición de cada palabra. El scroll revela cuáles uso más.</p></figcaption></figure>
+          <figure><div class="sketch sketch-glasses" aria-hidden="true"><i>z · a<br>t e x<br>a r u</i><i>¿ ?<br>n u</i></div><figcaption><strong>Tipo de mensajes</strong><p>Dos vasos se llenan con letras según la proporción de textos y preguntas.</p></figcaption></figure>
+          <figure><div class="sketch sketch-race" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div><figcaption><strong>Tiempo de respuesta</strong><p>La posición de cada caminante permite comparar las medias de respuesta en una misma hora.</p></figcaption></figure>
+          <figure><div class="sketch sketch-week" aria-hidden="true"><i>Lun</i><i>Mar</i><i>Mié</i><i>Jue</i></div><figcaption><strong>Mi semana</strong><p>El recorrido alterna de dirección al cambiar de día y cruza el volumen de mensajes con mi horario.</p></figcaption></figure>
+        </div>
+      </section>
+    </section>
+    <section id="prototipado" aria-label="Prototipado" class="empty-page" hidden></section>
     <section id="datos-page" hidden>
       <nav class="scope-nav" id="scope-nav" aria-label="Ámbitos de los datos"></nav>
       <div class="subhead data-head"><p class="meta">Datos de WhatsApp</p><h1 id="scope-title" tabindex="-1">Todo</h1><p id="scope-note"></p></div>

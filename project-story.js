@@ -1,9 +1,15 @@
-const projectSections = ['pregunta', 'referentes', 'narrativa', 'datos', 'conclusiones'];
+const projectSections = ['pregunta', 'narrativa', 'datos', 'referentes', 'conclusiones', 'conceptualizacion', 'prototipado'];
 const referenceLinks = [
   'https://pudding.cool/2026/07/essential-words/',
   'https://pudding.cool/2020/02/rain/',
   'https://pudding.cool/2019/10/laugh/',
   'https://demofestival.com/',
+];
+const referenceDescriptions = [
+  "La forma en que el proyecto revela los resultados al desplazarse por la página inspiró la visualización de las palabras que más uso. A medida que avanza la historia, las palabras más frecuentes destacan en su contexto.",
+  "Lo elegí por cómo permite explorar los datos sin interrumpir el recorrido. Me sirvió de referencia para mostrar la actividad de mi semana y permitir que se consulten las horas sin perder de vista el conjunto.",
+  "Me interesa cómo la narrativa y los gráficos parten del propio tema, la risa en internet. Convertir expresiones escritas en una visualización clara e interactiva me inspiró a usar las letras en el gráfico que compara textos y preguntas.",
+  "Es mi principal referente visual. La composición de sus páginas, el protagonismo de la tipografía, el contraste de color y el uso del movimiento me orientaron al definir la jerarquía visual y las interacciones de mi web."
 ];
 const projectValues = [
   ['Expresar', 'Interpretar', 'Comunicar', 'Transmitir', 'Dialogar'],
@@ -25,7 +31,7 @@ function showProjectPane(section) {
   if (dialog.open) dialog.close();
   for (const id of projectSections) get('project-' + id).hidden = id !== section;
   for (const link of document.querySelectorAll('.project-nav a')) {
-    if (link.hash === '#proyecto/' + section) link.setAttribute('aria-current', 'page');
+    if (link.hash === '#memoria/' + section) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
   }
   if (section === 'datos' && !get('research-charts').hasChildNodes()) initResearchCharts();
@@ -56,33 +62,19 @@ function updateProjectNarrative() {
 
 function initProject() {
   const dialog = get('reference-dialog');
-  let hoverTimer;
-  let suppressHover = false;
   function showReference(button) {
     if (dialog.open) return;
     const image = button.querySelector('img');
     get('reference-preview').src = image.src;
-    get('reference-title').textContent = button.querySelector('span').textContent;
-    get('reference-link').href = referenceLinks[Number(button.dataset.reference)];
+    get('reference-title').textContent = button.lastElementChild.textContent;
+    const index = Number(button.dataset.reference);
+    get('reference-link').href = referenceLinks[index];
+    get('reference-description').textContent = referenceDescriptions[index];
     dialog.showModal();
   }
   for (const button of document.querySelectorAll('[data-reference]')) {
-    button.addEventListener('pointerenter', event => {
-      if (event.pointerType === 'mouse' && !suppressHover) hoverTimer = setTimeout(() => showReference(button), 160);
-    });
-    button.addEventListener('pointerleave', () => {
-      clearTimeout(hoverTimer);
-      suppressHover = false;
-    });
-    button.addEventListener('click', () => {
-      clearTimeout(hoverTimer);
-      showReference(button);
-    });
+    button.addEventListener('click', () => showReference(button));
   }
-  dialog.addEventListener('close', () => {
-    suppressHover = true;
-    setTimeout(() => { suppressHover = false; }, 250);
-  });
   dialog.addEventListener('click', event => {
     if (event.target === dialog) dialog.close();
   });

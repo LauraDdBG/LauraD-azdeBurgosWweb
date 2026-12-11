@@ -3,23 +3,23 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>A qué hora escribo · Investigación personal</title>
+  <title>¿A qué hora escribo? · Investigación personal</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mona+Sans:wght@400;500;600;700;900&display=swap">
-  <link rel="stylesheet" href="style.css?v=tono-y-semana">
+  <link rel="stylesheet" href="style.css?v=memoria">
   <script defer src="https://cdn.jsdelivr.net/npm/p5@2.3.4/lib/p5.min.js"></script>
   <script defer src="chat-data.js"></script>
-  <script defer src="clock-sketch.js?v=mona-site"></script>
-  <script defer src="weekly-story.js?v=9"></script>
-  <script defer src="project-story.js?v=2"></script>
-  <script defer src="script.js?v=detalle-proyecto"></script>
+  <script defer src="clock-sketch.js?v=memoria"></script>
+  <script defer src="weekly-story.js?v=memoria"></script>
+  <script defer src="project-story.js?v=memoria"></script>
+  <script defer src="script.js?v=memoria"></script>
 </head>
 <body>
   <header class="site-header">
-    <a class="brand" href="#inicio"><img src="logotipo-ldbg.png" width="36" height="36" alt=""><span>A qué hora escribo</span></a>
+    <a class="brand" href="#inicio"><img src="logotipo-ldbg.png" width="36" height="36" alt=""><span>¿A qué hora escribo?</span></a>
     <nav aria-label="Navegación principal">
-      <a href="#inicio">Inicio</a><a href="#proyecto">Proyecto</a><a href="#conceptualizacion">Conceptualización</a><a href="#prototipado">Prototipado</a><a href="#datos">Datos</a>
+      <a href="#inicio">Inicio</a><a href="#proyecto">Proyecto</a><a href="#memoria">Memoria</a>
     </nav>
   </header>
   <main>
@@ -27,7 +27,7 @@
       <div class="hero">
         <div class="intro">
           <p class="meta">WhatsApp · Investigación personal</p>
-          <h1 tabindex="-1">A qué hora<br>escribo</h1>
+          <h1 tabindex="-1">¿A qué hora<br>escribo?</h1>
           <p class="question">¿Cómo cambia mi lenguaje digital dependiendo del momento del día?</p>
         </div>
         <figure class="clock">
@@ -36,13 +36,15 @@
         </figure>
       </div>
     </section>
-    <section id="proyecto" class="project-page" hidden>
-      <nav class="scope-nav project-nav" aria-label="Apartados de Proyecto">
-        <a href="#proyecto/pregunta">Pregunta de investigación</a>
-        <a href="#proyecto/referentes">Referentes</a>
-        <a href="#proyecto/narrativa">Narrativa</a>
-        <a href="#proyecto/datos">Datos</a>
-        <a href="#proyecto/conclusiones">Conclusiones</a>
+    <section id="memoria" class="project-page" hidden>
+      <nav class="scope-nav project-nav" aria-label="Apartados de Memoria">
+        <a href="#memoria/pregunta">Pregunta de investigación</a>
+        <a href="#memoria/narrativa">Narrativa</a>
+        <a href="#memoria/datos">Datos</a>
+        <a href="#memoria/referentes">Referentes</a>
+        <a href="#memoria/conclusiones">Conclusiones</a>
+        <a href="#memoria/conceptualizacion">Conceptualización</a>
+        <a href="#memoria/prototipado">Prototipado</a>
       </nav>
       <section id="project-pregunta" class="project-pane" hidden>
         <header class="subhead"><h1 tabindex="-1">Pregunta de investigación</h1></header>
@@ -61,19 +63,15 @@
       <section id="project-referentes" class="project-pane" hidden>
         <header class="subhead"><h1 tabindex="-1">Referentes</h1></header>
         <div class="reference-gallery">
-          <button type="button" class="reference-card" data-reference="0"><img src="referentes/essential-words.jpg" alt=""><span>Essential Words</span></button>
-          <button type="button" class="reference-card" data-reference="1"><img src="referentes/rain-captura.png" alt=""><span>Where Will You Need Your Umbrella?</span></button>
-          <button type="button" class="reference-card" data-reference="2"><img src="referentes/laugh-captura.png" alt=""><span>Reír en línea</span></button>
-          <button type="button" class="reference-card" data-reference="3"><img src="referentes/demo-captura.png" alt=""><span>DEMO Festival</span></button>
-        </div>
-        <div class="project-reading">
-          <p>A partir del análisis de los referentes seleccionados, he podido ampliar mi perspectiva sobre los diferentes métodos de interacción web, así como descubrir nuevas formas de representación y visualización de datos. Este proceso de investigación me ha permitido comprender cómo los recursos gráficos y visuales pueden adaptarse a la temática de cada proyecto, facilitando la comprensión de la información y generando una experiencia más atractiva y dinámica para el usuario.</p>
-          <p>En particular, el referente DEMO Festival ha sido una de las principales fuentes de inspiración para la dirección estética de mi proyecto. De este he tomado como referencia la presentación de la página web, su composición visual y la manera en la que incorpora el movimiento y la interacción.</p>
+          <button type="button" class="reference-card" data-reference="0"><span class="reference-image"><img src="referentes/essential-words.jpg" alt=""></span><span>Essential Words</span></button>
+          <button type="button" class="reference-card" data-reference="1"><span class="reference-image"><img src="referentes/rain-captura.png" alt=""></span><span>Where Will You Need Your Umbrella?</span></button>
+          <button type="button" class="reference-card" data-reference="2"><span class="reference-image"><img src="referentes/laugh-captura.png" alt=""></span><span>Laughing Online</span></button>
+          <button type="button" class="reference-card" data-reference="3"><span class="reference-image"><img src="referentes/demo-captura.png" alt=""></span><span>DEMO Festival</span></button>
         </div>
         <dialog id="reference-dialog" class="reference-dialog" aria-labelledby="reference-title">
           <form method="dialog"><button class="reference-close" aria-label="Cerrar ficha">×</button></form>
           <img id="reference-preview" alt="">
-          <div class="reference-copy"><h2 id="reference-title"></h2><a id="reference-link" target="_blank" rel="noopener">Visitar el proyecto ↗</a></div>
+          <div class="reference-copy"><h2 id="reference-title"></h2><p id="reference-description"></p><a id="reference-link" target="_blank" rel="noopener">Visitar el proyecto ↗</a></div>
         </dialog>
       </section>
       <section id="project-narrativa" class="project-pane" hidden>
@@ -113,14 +111,14 @@
           <p>En definitiva, esta investigación demuestra cómo la visualización de datos puede convertirse en una herramienta de autoconocimiento, permitiendo identificar patrones de comportamiento que habitualmente pasan desapercibidos y generando una nueva perspectiva sobre nuestra manera de comunicarnos y relacionarnos a través de los medios digitales.</p>
         </div>
       </section>
-    </section>
-    <section id="conceptualizacion" hidden>
+    <section id="project-conceptualizacion" class="project-pane" hidden>
       <header class="subhead"><h1 tabindex="-1">Conceptualización</h1></header>
       <section class="project-chapter" aria-labelledby="concept-colors">
         <h2 id="concept-colors">Colores</h2>
         <ul class="editorial-palette">
           <li><span style="--sample:#345447"></span><strong>Verde</strong><small>#345447</small></li>
           <li><span style="--sample:var(--paper)"></span><strong>Blanco roto</strong><small>#F6EFE0 en sRGB</small></li>
+          <li><span style="--sample:var(--accent)"></span><strong>Naranja de acento</strong><small>#F26A1E</small></li>
           <li><span style="--sample:#000000"></span><strong>Negro</strong><small>#000000</small></li>
         </ul>
         <ul class="concept-scale" aria-label="Verdes de las visualizaciones">
@@ -157,9 +155,13 @@
         </div>
       </section>
     </section>
-    <section id="prototipado" class="empty-page" hidden><header class="subhead"><h1 tabindex="-1">Prototipado</h1></header></section>
+    <section id="project-prototipado" class="project-pane empty-page" hidden><header class="subhead"><h1 tabindex="-1">Prototipado</h1></header></section>
+    </section>
     <section id="datos-page" hidden>
-      <nav class="scope-nav" id="scope-nav" aria-label="Ámbitos de los datos"></nav>
+      <div id="data-menu">
+        <nav class="scope-nav" id="scope-nav" aria-label="Ámbitos de los datos"></nav>
+        <p id="current-chapter" aria-hidden="true"></p>
+      </div>
       <div class="subhead data-head"><p class="meta">Datos de WhatsApp</p><h1 id="scope-title" tabindex="-1">Todo</h1><p id="scope-note"></p></div>
       <div id="data-story"></div>
     </section>

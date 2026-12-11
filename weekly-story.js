@@ -46,6 +46,7 @@ function activityImage(kind) {
   const {alt, asset} = weeklyActivities[kind];
   const image = element('img', null, 'week-illustration');
   image.src = 'ilustraciones/' + asset + '.png';
+  image.dataset.activity = kind;
   image.alt = alt;
   image.width = 528;
   image.height = 352;
@@ -176,11 +177,9 @@ function weeklyTrace(route, rows, weekly) {
 }
 
 function weekStory(profile, compare = false) {
-  const block = section('Cómo cambia mi semana',
-    'Sigo mi semana de lunes a domingo. El color de cada tramo indica cuántos mensajes envié ese día y a esa hora. Las ilustraciones muestran mi horario habitual.');
+  const block = section('¿Cómo cambia mi semana?');
   const key = element('div', null, 'week-key');
   key.append(element('strong', 'Mensajes propios por hora'), ...weekBands.map(band => legendItem(band.label, band.color)));
-  if (compare) key.append(element('span', 'Consulta una hora para ver Trabajo, Universidad, Familia, Voluntariado y Amistades, de arriba abajo.', 'week-key-note'));
   const route = element('ol', null, 'week-route');
   route.setAttribute('aria-label', 'Recorrido de lunes a domingo');
   const checkpoints = [];

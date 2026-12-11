@@ -5,14 +5,7 @@ function drawActivityClock(host, totals, peak) {
     const inner = 123;
     const radialScale = (246 ** 2 - inner ** 2) / max;
 
-    for (const fraction of [.25, .5, .75, 1]) {
-      context.beginPath();
-      context.arc(300, 300, Math.sqrt(inner ** 2 + fraction * max * radialScale), 0, 2 * Math.PI);
-      context.strokeStyle = '#34544738';
-      context.stroke();
-    }
-
-    totals.forEach((total, hour) => {
+    totals.forEach((_, hour) => {
       const angle = (hour / 24 - .25) * 2 * Math.PI;
       const start = angle - .108;
       const end = angle + .108;
@@ -28,14 +21,6 @@ function drawActivityClock(host, totals, peak) {
         context.fillStyle = area.color;
         context.fill();
         radius = outer;
-      }
-      if (hour === peak && total) {
-        context.beginPath();
-        context.arc(300, 300, radius + 8, start, end);
-        context.strokeStyle = '#345447';
-        context.lineWidth = 2;
-        context.stroke();
-        context.lineWidth = 1;
       }
     });
   }

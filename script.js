@@ -82,33 +82,54 @@ function legendItem(name, color) {
 
 function initClock() {
   const peak = overall.activity.indexOf(Math.max(...overall.activity));
-  const count = overall.activity[peak];
+  const face = get('clock-face');
   const center = element('div', null, 'clock-center');
-  center.append(element('strong', hourLabel(peak)), element('span', fmt.format(count) + ' mensajes'));
+  center.setAttribute('aria-live', 'polite');
+  const time = element('strong');
+  const count = element('span');
+  center.append(time, count);
   const ring = element('div', null, 'clock-hours');
-  ring.setAttribute('aria-hidden', 'true');
-  for (const hour of hours) {
+  const labels = hours.map(hour => {
     const angle = (hour / 24 - .25) * 2 * Math.PI;
-    const label = element('span', two(hour), hour === peak ? 'clock-hour is-peak' : 'clock-hour');
+    const label = element('button', two(hour), 'clock-hour');
+    label.type = 'button';
+    label.setAttribute('aria-label', hourLabel(hour));
     label.style.left = (50 + 274 / 6 * Math.cos(angle)) + '%';
     label.style.top = (50 + 274 / 6 * Math.sin(angle)) + '%';
-    ring.append(label);
+    label.addEventListener('click', () => selectHour(hour));
+    return label;
+  });
+  ring.append(...labels);
+  face.append(ring, center);
+  drawActivityClock(face, overall.activity, peak);
+  face.addEventListener('click', event => {
+    if (!(event.target instanceof HTMLCanvasElement)) return;
+    const rect = face.getBoundingClientRect();
+    const x = (event.clientX - rect.left) / rect.width - .5;
+    const y = (event.clientY - rect.top) / rect.height - .5;
+    const radius = Math.hypot(x, y);
+    if (radius < 123 / 600 || radius > 255 / 600) return;
+    const hour = Math.round((Math.atan2(y, x) / (2 * Math.PI) + .25) * 24);
+    selectHour((hour + 24) % 24);
+  });
+  function selectHour(hour) {
+    for (const [index, label] of labels.entries()) label.setAttribute('aria-pressed', index === hour);
+    time.textContent = hourLabel(hour);
+    const total = overall.activity[hour];
+    count.textContent = fmt.format(total) + (total === 1 ? ' mensaje' : ' mensajes');
   }
-  get('clock-face').append(ring, center);
-  drawActivityClock(get('clock-face'), overall.activity, peak);
+  selectHour(21);
   get('clock-key').append(...scopes.map(area => legendItem(area.name, area.color)));
-
 }
 
 function section(title, description) {
   const block = element('section', null, 'story-section');
-  block.append(element('h2', title), element('p', description));
+  block.append(element('h2', title));
+  if (description) block.append(element('p', description));
   return block;
 }
 
 const wordNote = 'Frecuencias calculadas sobre el vocabulario común en castellano y catalán que se conservó en los datos.';
-const typeNote = 'Texto reúne texto simple, texto con emoji y mensajes con enlace. El porcentaje se calcula sobre Texto y Pregunta. Se excluyen los registros omitidos y los mensajes con solo emojis o signos.';
-const delayNote = 'Media desde un mensaje recibido hasta el siguiente si lo envié yo. La hora corresponde al momento en que respondí. Las pausas también pueden incluir tiempo fuera de WhatsApp.';
 
 const referenceCloudWords = [
   'no', 'puedo', 'menos', 'mejor', 'hora', 'qué', 'puedes', 'familia',
@@ -146,7 +167,7 @@ function cloudLabel(word, index) {
 }
 
 function wordsStory(profile, compare = false) {
-  const block = section('Las palabras que más uso', wordNote);
+  const block = section('¿Qué palabras uso más?', wordNote);
   if (!profile.words.length) {
     block.append(element('p', 'No hay palabras registradas.'));
     return block;
@@ -323,7 +344,7 @@ function glass(label, share, breakdown) {
 }
 
 function typesStory(profile, compare = false) {
-  const block = section('Tipo de mensajes', typeNote);
+  const block = section('¿Afirmo o pregunto?');
   const charts = element('div', null, compare ? 'glasses glasses-compare' : 'glasses');
   const questionShare = profile.questionShare;
   const textShare = questionShare == null ? null : 100 - questionShare;
@@ -342,7 +363,7 @@ function typesStory(profile, compare = false) {
 const raceColors = ['#264c3d', '#426b5b', '#697336', '#59682b', '#34605c'];
 
 function delayStory(profile, compare = false) {
-  const block = section('Cuánto tardo en responder', delayNote);
+  const block = section('¿Cuánto tardo en responder?');
   const track = element('div', null, 'track');
   const axis = element('div', null, 'track-axis');
   axis.append(...hours.map(hour => element('span', two(hour))));
@@ -476,13 +497,22 @@ function compareStories() {
   const delays = delayStory(overall, true);
 
   const week = weekStory(overall, true);
-  return [words, types, delays, week];
+  return [week, delays, types, words];
 }
 
 const dataStory = get('data-story');
 const scopeNav = get('scope-nav');
 const siteHeader = document.querySelector('.site-header');
-const stickyDataHeight = () => siteHeader.offsetHeight + scopeNav.offsetHeight;
+const dataMenu = get('data-menu');
+const currentChapter = get('current-chapter');
+const stickyDataHeight = () => siteHeader.offsetHeight + dataMenu.offsetHeight;
+
+function updateChapterTitle() {
+  const offset = stickyDataHeight();
+  const heading = [...dataStory.querySelectorAll(':scope > section > h2')]
+    .findLast(title => title.getBoundingClientRect().top <= offset);
+  currentChapter.textContent = heading?.textContent ?? '';
+}
 
 function syncHeaderHeight() {
   document.documentElement.style.setProperty('--site-header-height', siteHeader.offsetHeight + 'px');
@@ -491,7 +521,7 @@ function syncHeaderHeight() {
 
 const scopeLinks = [...scopes, {name: 'Todo', slug: ''}].map(area => {
   const link = element('a', area.name);
-  link.href = '#datos' + (area.slug ? '/' + area.slug : '');
+  link.href = '#proyecto' + (area.slug ? '/' + area.slug : '');
   scopeNav.append(link);
   return link;
 });
@@ -499,11 +529,11 @@ const pageLinks = [...document.querySelectorAll('.site-header nav a')];
 let shownPage;
 let shownScope;
 let shownProject;
-const chapterSlugs = ['palabras', 'mensajes', 'respuesta', 'semana'];
+const chapterSlugs = ['semana', 'respuesta', 'mensajes', 'palabras'];
 
 function chapterPosition() {
   const chapters = [...dataStory.children];
-  const offset = scopeNav.getBoundingClientRect().bottom;
+  const offset = stickyDataHeight();
   const index = chapters.findLastIndex(chapter => chapter.getBoundingClientRect().top <= offset);
   if (index < 0) return {y: window.scrollY};
   const chapter = chapters[index];
@@ -521,39 +551,42 @@ function scopeAt(area) {
   get('scope-note').textContent = fmt.format(sum(profile.activity)) + ' mensajes propios · ' +
     profile.chatCount + (profile.chatCount === 1 ? ' conversación' : ' conversaciones');
   dataStory.replaceChildren(...(area ? [
-    wordsStory(profile), typesStory(profile), delayStory(profile), weekStory(profile),
+    weekStory(profile), delayStory(profile), typesStory(profile), wordsStory(profile),
   ] : compareStories()));
   for (const link of scopeLinks) {
-    if (link.hash === '#datos' + (area ? '/' + area.slug : '')) link.setAttribute('aria-current', 'page');
+    if (link.hash === '#proyecto' + (area ? '/' + area.slug : '')) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
   }
 }
 
 function route() {
   const [requested, slug, chapterSlug] = location.hash.slice(1).split('/');
-  const pages = ['inicio', 'proyecto', 'conceptualizacion', 'prototipado', 'datos'];
-  const page = requested === 'narrativa' ? 'proyecto' : pages.includes(requested) ? requested : 'inicio';
-  const projectPane = requested === 'narrativa' ? 'narrativa' : projectSections.includes(slug) ? slug : 'pregunta';
+  const pages = ['inicio', 'datos', 'memoria'];
+  const legacyPane = ['conceptualizacion', 'prototipado', 'narrativa'].includes(requested) ? requested : null;
+  const legacyProject = requested === 'proyecto' && projectSections.includes(slug);
+  const page = requested === 'memoria' || legacyPane || legacyProject ? 'memoria'
+    : requested === 'datos' || requested === 'proyecto' ? 'datos' : 'inicio';
+  const projectPane = legacyPane ?? (projectSections.includes(slug) ? slug : 'pregunta');
   const area = scopes.find(entry => entry.slug === slug);
   const chapterIndex = page === 'datos' ? chapterSlugs.indexOf(chapterSlug) : -1;
   const sameView = page === shownPage &&
     (page !== 'datos' || area?.slug === shownScope) &&
-    (page !== 'proyecto' || projectPane === shownProject);
+    (page !== 'memoria' || projectPane === shownProject);
   if (sameView && chapterIndex < 0) return;
   const position = shownPage === 'datos' && page === 'datos' ? chapterPosition() : null;
   const hadPage = Boolean(shownPage);
-  const projectChanged = page === 'proyecto' && projectPane !== shownProject;
+  const projectChanged = page === 'memoria' && projectPane !== shownProject;
   const pageChanged = page !== shownPage;
   for (const panel of pages) get(panel === 'datos' ? 'datos-page' : panel).hidden = panel !== page;
   for (const link of pageLinks) {
-    if (link.hash === '#' + page) link.setAttribute('aria-current', 'page');
+    if (link.hash === (page === 'datos' ? '#proyecto' : '#' + page)) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
   }
-  if (page === 'proyecto') showProjectPane(projectPane);
+  if (page === 'memoria') showProjectPane(projectPane);
   if (page === 'datos' && !sameView) scopeAt(area);
   shownPage = page;
   shownScope = area?.slug;
-  shownProject = page === 'proyecto' ? projectPane : undefined;
+  shownProject = page === 'memoria' ? projectPane : undefined;
   if (chapterIndex >= 0) {
     const chapter = dataStory.children[chapterIndex];
     window.scrollTo(0, window.scrollY + chapter.getBoundingClientRect().top - stickyDataHeight());
@@ -569,11 +602,12 @@ function route() {
   } else {
     window.scrollTo(0, 0);
     if (hadPage && (pageChanged || projectChanged)) {
-      const container = page === 'datos' ? 'datos-page' : page === 'proyecto' ? 'project-' + projectPane : page;
+      const container = page === 'datos' ? 'datos-page' : page === 'memoria' ? 'project-' + projectPane : page;
       get(container).querySelector('h1')?.focus({preventScroll: true});
     }
   }
   if (page === 'datos') {
+    updateChapterTitle();
     updateWords?.();
     updateWeek?.();
   }
@@ -586,6 +620,7 @@ function refreshDataStories() {
   requestAnimationFrame(() => {
     pendingFrame = false;
     if (shownPage === 'datos') {
+      updateChapterTitle();
       updateWords?.();
       updateWeek?.();
     }

@@ -62,6 +62,49 @@ function updateProjectNarrative() {
 
 function initProject() {
   const dialog = get('reference-dialog');
+  const gallery = document.querySelector('.reference-gallery');
+  const cards = [...gallery.querySelectorAll('[data-reference]')];
+  const rotation = document.querySelector('.reference-rotation');
+  let angle = Math.PI / 2;
+  let previousTime;
+  let paused = reduceMotion.matches;
+
+  function positionCards() {
+    cards.forEach((card, index) => {
+      const position = angle + index * 2 * Math.PI / cards.length;
+      const depth = (1 + Math.sin(position)) / 2;
+      card.style.setProperty('--orbit-x', 50 + 34 * Math.cos(position) + '%');
+      card.style.setProperty('--orbit-y', 47 + 23 * Math.sin(position) + '%');
+      card.style.setProperty('--orbit-scale', .68 + .32 * depth);
+      card.style.setProperty('--orbit-tilt', Math.cos(position) * 9 + 'deg');
+      card.style.zIndex = String(Math.round(depth * 100));
+    });
+  }
+
+  function updateRotation() {
+    rotation.setAttribute('aria-pressed', paused);
+    rotation.textContent = paused ? 'Reanudar giro' : 'Pausar giro';
+  }
+  rotation.addEventListener('click', () => {
+    paused = !paused;
+    updateRotation();
+  });
+  reduceMotion.addEventListener('change', event => {
+    paused = event.matches;
+    updateRotation();
+  });
+  function orbit(time) {
+    if (!paused && !dialog.open && !gallery.closest('[hidden]') && !gallery.matches(':has(button:hover), :focus-within')) {
+      angle += Math.min(time - (previousTime ?? time), 50) * (2 * Math.PI / 22000);
+      positionCards();
+    }
+    previousTime = time;
+    requestAnimationFrame(orbit);
+  }
+  updateRotation();
+  positionCards();
+  requestAnimationFrame(orbit);
+
   function showReference(button) {
     if (dialog.open) return;
     const image = button.querySelector('img');

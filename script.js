@@ -129,7 +129,6 @@ function section(title, description) {
   return block;
 }
 
-const wordNote = 'Frecuencias calculadas sobre el vocabulario común en castellano y catalán que se conservó en los datos.';
 
 const referenceCloudWords = [
   'no', 'puedo', 'menos', 'mejor', 'hora', 'qué', 'puedes', 'familia',
@@ -166,8 +165,66 @@ function cloudLabel(word, index) {
   return mark;
 }
 
+const wordConversations = {
+  "Trabajo": [
+    "Hola, ¿a qué hora empieza el entreno mañana?",
+    "No lo tengo claro, pero te lo confirmo durante el día.",
+    "Vale, ¿llevo también los balones?",
+    "Sí, así vamos bien para empezar."
+  ],
+  "Universidad": [
+    "¿Mañana tenemos que enseñar el boceto en clase?",
+    "Pues no estoy segura, pero tengo una versión preparada.",
+    "¿La vemos antes de entrar?",
+    "Sí, porque quiero revisar un par de cosas contigo."
+  ],
+  "Familia": [
+    "¿Estás en casa? ¿Comemos juntos mañana?",
+    "Ahora no estoy en casa, pero vuelvo por la tarde.",
+    "¿Te guardo algo para esta noche?",
+    "Sí, gracias, porque llegaré después de cenar."
+  ],
+  "Voluntariado": [
+    "Hola, ¿alguien puede llevar material al esplai?",
+    "No tengo cartulinas en casa, pero puedo llevar algo para el juego.",
+    "¿Qué nos falta para el sábado?",
+    "Un par de rotuladores más y ya lo tenemos."
+  ],
+  "Amistades": [
+    "¿A qué hora nos vemos? ¿Te apetece hacer algo?",
+    "No lo sé, pero estoy en casa y tengo toda la tarde libre.",
+    "¿Te aviso cuando salga?",
+    "Sí, y así decidimos dónde quedar."
+  ],
+  "Todo": [
+    "¿Nos vemos en casa mañana?",
+    "Pues no estoy segura, porque tengo cosas pendientes.",
+    "¿Te va mejor por la tarde?",
+    "Sí, pero escríbeme antes de salir."
+  ]
+};
+
+function wordConversation(profile, compare) {
+  const scope = compare ? 'Todo' : scopes.find(area => profiles.get(area.name) === profile).name;
+  const frequent = new Set(profile.words.slice(0, 8).map(([word]) => word));
+  const chat = element('section', null, 'word-conversation');
+  const messages = element('ol', null, 'conversation-messages');
+  wordConversations[scope].forEach((message, index) => {
+    const own = index % 2 === 1;
+    const bubble = element('li', null, own ? 'conversation-own' : '');
+    const copy = element('p');
+    for (const token of message.split(/(\p{L}+)/u)) {
+      copy.append(frequent.has(token.toLocaleLowerCase('es')) ? element('strong', token) : token);
+    }
+    bubble.append(element('span', own ? 'Laura' : 'Contacto'), copy);
+    messages.append(bubble);
+  });
+  chat.append(element('h3', 'Una conversación posible'), element('p', 'WhatsApp · ' + scope + ' · Ejemplo ficticio', 'meta'), messages);
+  return chat;
+}
+
 function wordsStory(profile, compare = false) {
-  const block = section('¿Qué palabras uso más?', wordNote);
+  const block = section('¿Qué palabras uso más?');
   if (!profile.words.length) {
     block.append(element('p', 'No hay palabras registradas.'));
     return block;
@@ -209,7 +266,7 @@ function wordsStory(profile, compare = false) {
   steps.setAttribute('aria-hidden', 'true');
   stage.append(cloud, central);
   story.append(stage, steps);
-  block.append(story);
+  block.append(story, wordConversation(profile, compare));
   let activeIndex = -1;
   updateWords = () => {
     const availableTop = stickyDataHeight();
@@ -223,6 +280,7 @@ function wordsStory(profile, compare = false) {
       const label = element('p', message.label, 'meta');
       label.hidden = !message.label;
       const headline = element('strong', message.title, index ? 'word-highlight' : '');
+      if (message.winner) headline.classList.add('word-winner');
       central.replaceChildren(label, headline, element('p', message.copy));
       for (const word of cloud.children) {
         const highlighted = message.winner ? word.textContent === message.title : index === 1 && leading.has(word.textContent);
@@ -511,7 +569,12 @@ function updateChapterTitle() {
   const offset = stickyDataHeight();
   const heading = [...dataStory.querySelectorAll(':scope > section > h2')]
     .findLast(title => title.getBoundingClientRect().top <= offset);
-  currentChapter.textContent = heading?.textContent ?? '';
+  const scopeHeading = get('scope-title');
+  const scope = get('current-scope');
+  const scopeName = scopeHeading.getBoundingClientRect().bottom <= offset ? scopeHeading.textContent : '';
+  if (scope.textContent !== scopeName) scope.textContent = scopeName;
+  const title = heading?.textContent ?? '';
+  if (currentChapter.textContent !== title) currentChapter.textContent = title;
 }
 
 function syncHeaderHeight() {
@@ -519,7 +582,7 @@ function syncHeaderHeight() {
   refreshDataStories();
 }
 
-const scopeLinks = [...scopes, {name: 'Todo', slug: ''}].map(area => {
+const scopeLinks = [...scopes, {name: 'Todo', slug: 'todo'}].map(area => {
   const link = element('a', area.name);
   link.href = '#proyecto' + (area.slug ? '/' + area.slug : '');
   scopeNav.append(link);
@@ -554,7 +617,7 @@ function scopeAt(area) {
     weekStory(profile), delayStory(profile), typesStory(profile), wordsStory(profile),
   ] : compareStories()));
   for (const link of scopeLinks) {
-    if (link.hash === '#proyecto' + (area ? '/' + area.slug : '')) link.setAttribute('aria-current', 'page');
+    if (link.hash === '#proyecto/' + (area?.slug ?? 'todo')) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
   }
 }
@@ -567,7 +630,7 @@ function route() {
   const page = requested === 'memoria' || legacyPane || legacyProject ? 'memoria'
     : requested === 'datos' || requested === 'proyecto' ? 'datos' : 'inicio';
   const projectPane = legacyPane ?? (projectSections.includes(slug) ? slug : 'pregunta');
-  const area = scopes.find(entry => entry.slug === slug);
+  const area = requested === 'proyecto' && !slug ? scopes[0] : scopes.find(entry => entry.slug === slug);
   const chapterIndex = page === 'datos' ? chapterSlugs.indexOf(chapterSlug) : -1;
   const sameView = page === shownPage &&
     (page !== 'datos' || area?.slug === shownScope) &&

@@ -7,13 +7,13 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mona+Sans:wght@400;500;600;700;900&display=swap">
-  <link rel="stylesheet" href="style.css?v=memoria">
+  <link rel="stylesheet" href="style.css?v=orbita">
   <script defer src="https://cdn.jsdelivr.net/npm/p5@2.3.4/lib/p5.min.js"></script>
   <script defer src="chat-data.js"></script>
-  <script defer src="clock-sketch.js?v=memoria"></script>
-  <script defer src="weekly-story.js?v=memoria"></script>
-  <script defer src="project-story.js?v=memoria"></script>
-  <script defer src="script.js?v=memoria"></script>
+  <script defer src="clock-sketch.js?v=orbita"></script>
+  <script defer src="weekly-story.js?v=orbita"></script>
+  <script defer src="project-story.js?v=orbita"></script>
+  <script defer src="script.js?v=orbita"></script>
 </head>
 <body>
   <header class="site-header">
@@ -62,7 +62,8 @@
       </section>
       <section id="project-referentes" class="project-pane" hidden>
         <header class="subhead"><h1 tabindex="-1">Referentes</h1></header>
-        <div class="reference-gallery">
+        <button type="button" class="reference-rotation" aria-pressed="false">Pausar giro</button>
+        <div class="reference-gallery" aria-label="Carrusel de referentes">
           <button type="button" class="reference-card" data-reference="0"><span class="reference-image"><img src="referentes/essential-words.jpg" alt=""></span><span>Essential Words</span></button>
           <button type="button" class="reference-card" data-reference="1"><span class="reference-image"><img src="referentes/rain-captura.png" alt=""></span><span>Where Will You Need Your Umbrella?</span></button>
           <button type="button" class="reference-card" data-reference="2"><span class="reference-image"><img src="referentes/laugh-captura.png" alt=""></span><span>Laughing Online</span></button>
@@ -119,18 +120,29 @@
           <li><span style="--sample:#345447"></span><strong>Verde</strong><small>#345447</small></li>
           <li><span style="--sample:var(--paper)"></span><strong>Blanco roto</strong><small>#F6EFE0 en sRGB</small></li>
           <li><span style="--sample:var(--accent)"></span><strong>Naranja de acento</strong><small>#F26A1E</small></li>
-          <li><span style="--sample:#000000"></span><strong>Negro</strong><small>#000000</small></li>
         </ul>
         <ul class="concept-scale" aria-label="Verdes de las visualizaciones">
           <li style="--sample:#264c3d">#264C3D</li><li style="--sample:#4d765d">#4D765D</li><li style="--sample:#718d59">#718D59</li><li style="--sample:#9da867">#9DA867</li><li style="--sample:#b2c7a2">#B2C7A2</li>
         </ul>
       </section>
-      <section class="project-chapter" aria-labelledby="concept-font"><h2 id="concept-font">Tipografía</h2><p class="concept-font">Mona Sans</p><p>Black en portada, Bold en títulos y Regular en lectura.</p></section>
+      <section class="project-chapter" aria-labelledby="concept-font">
+        <h2 id="concept-font">Tipografía</h2>
+        <ul class="type-specimens">
+          <li class="type-principal"><span>Mona Sans</span> <span>·</span> <span>Título principal (128 px)</span></li>
+          <li class="type-titulos"><span>Mona Sans</span> <span>·</span> <span>Títulos (56 px)</span></li>
+          <li class="type-subtitulos"><span>Mona Sans</span> <span>·</span> <span>Subtítulos (36 px)</span></li>
+          <li class="type-texto"><span>Mona Sans</span> <span>·</span> <span>Texto (20 px)</span></li>
+          <li class="type-etiquetas"><span>Mona Sans</span> <span>·</span> <span>Etiquetas (14 px)</span></li>
+        </ul>
+      </section>
+    </section>
+    <section id="project-prototipado" class="project-pane" hidden>
+      <header class="subhead"><h1 tabindex="-1">Prototipado</h1></header>
       <section class="project-chapter" aria-labelledby="concept-sketches"><h2 id="concept-sketches">Bocetos de Datos</h2>
         <div class="sketch-grid">
           <figure>
-            <div class="sketch sketch-words" aria-hidden="true"><strong>no</strong><span>puedo</span><span>menos</span><span>mejor</span><span>hora</span><span>qué</span><span>casa</span><span>creo</span><span>igual</span><span>más</span><span>estamos</span><span>poco</span><span>vale</span><strong>pero</strong><span></span><span></span><span>mañana</span><span>quieres</span><span>mucho</span><span>algo</span><span></span><span></span><span>quiero</span><span>tarde</span><span>entonces</span><span>digo</span><span>cuando</span><span>vamos</span><span>aquí</span><span>estás</span><b>Las palabras más usadas</b></div>
-            <figcaption><strong>Palabras</strong><p>Al bajar, las palabras permanecen en su sitio. Las más frecuentes cambian a verde oscuro y negrita, y el texto central indica cuál uso más en cada ámbito.</p></figcaption>
+            <div class="sketch sketch-words" aria-hidden="true"><strong>no</strong><span>puedo</span><span>menos</span><span>mejor</span><span>hora</span><span>qué</span><span>casa</span><span>creo</span><span>igual</span><span>más</span><span>estamos</span><span>poco</span><span>vale</span><strong>pero</strong><span></span><span></span><span>mañana</span><span>quieres</span><span>mucho</span><span>algo</span><span></span><span></span><span>quiero</span><span>tarde</span><span>entonces</span><span>digo</span><span>cuando</span><span>vamos</span><span>aquí</span><span>estás</span><b>¿Qué palabras uso más?</b></div>
+            <figcaption><strong>Palabras</strong><p>Al bajar, las palabras permanecen en su sitio. Las más frecuentes se destacan en naranja y negrita, y el texto central indica cuál uso más en cada ámbito.</p></figcaption>
           </figure>
           <figure>
             <div class="sketch sketch-glasses" aria-hidden="true"><div><span class="sketch-falling">a</span><i><b style="--x:18%;--y:27%;--turn:17deg">z</b><b style="--x:34%;--y:21%;--turn:-41deg">a</b><b style="--x:50%;--y:32%;--turn:98deg">r</b><b style="--x:62%;--y:21%;--turn:49deg">u</b><b style="--x:77%;--y:27%;--turn:-29deg">m</b><b style="--x:84%;--y:41%;--turn:95deg">e</b><b style="--x:18%;--y:46%;--turn:-74deg">o</b><b style="--x:31%;--y:42%;--turn:24deg">l</b><b style="--x:44%;--y:54%;--turn:-34deg">t</b><b style="--x:57%;--y:46%;--turn:16deg">e</b><b style="--x:70%;--y:55%;--turn:-86deg">x</b><b style="--x:84%;--y:65%;--turn:-40deg">q</b><b style="--x:17%;--y:65%;--turn:21deg">h</b><b style="--x:29%;--y:68%;--turn:85deg">s</b><b style="--x:41%;--y:76%;--turn:-47deg">n</b><b style="--x:54%;--y:69%;--turn:55deg">i</b><b style="--x:67%;--y:74%;--turn:112deg">d</b><b style="--x:78%;--y:80%;--turn:-21deg">o</b><b style="--x:35%;--y:86%;--turn:26deg">a</b><b style="--x:54%;--y:86%;--turn:-70deg">p</b></i><span>Texto</span></div><div><span class="sketch-falling">¿</span><i><b style="--x:30%;--y:48%;--turn:-34deg">¿</b><b style="--x:46%;--y:45%;--turn:56deg">?</b><b style="--x:65%;--y:51%;--turn:-13deg">a</b><b style="--x:76%;--y:60%;--turn:55deg">n</b><b style="--x:20%;--y:65%;--turn:-78deg">u</b><b style="--x:36%;--y:65%;--turn:32deg">e</b><b style="--x:50%;--y:70%;--turn:105deg">o</b><b style="--x:63%;--y:66%;--turn:-25deg">t</b><b style="--x:80%;--y:78%;--turn:25deg">r</b><b style="--x:27%;--y:83%;--turn:60deg">d</b><b style="--x:44%;--y:83%;--turn:-38deg">s</b><b style="--x:65%;--y:85%;--turn:-69deg">i</b></i><span>Pregunta</span></div></div>
@@ -155,12 +167,11 @@
         </div>
       </section>
     </section>
-    <section id="project-prototipado" class="project-pane empty-page" hidden><header class="subhead"><h1 tabindex="-1">Prototipado</h1></header></section>
     </section>
     <section id="datos-page" hidden>
       <div id="data-menu">
         <nav class="scope-nav" id="scope-nav" aria-label="Ámbitos de los datos"></nav>
-        <p id="current-chapter" aria-hidden="true"></p>
+        <p class="data-location" aria-hidden="true"><strong id="current-scope"></strong><span id="current-chapter"></span></p>
       </div>
       <div class="subhead data-head"><p class="meta">Datos de WhatsApp</p><h1 id="scope-title" tabindex="-1">Todo</h1><p id="scope-note"></p></div>
       <div id="data-story"></div>

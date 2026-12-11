@@ -7,12 +7,12 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mona+Sans:wght@400;500;600;700;900&display=swap">
-  <link rel="stylesheet" href="style.css?v=orbita">
+  <link rel="stylesheet" href="style.css?v=reticula">
   <script defer src="https://cdn.jsdelivr.net/npm/p5@2.3.4/lib/p5.min.js"></script>
   <script defer src="chat-data.js"></script>
   <script defer src="clock-sketch.js?v=orbita"></script>
   <script defer src="weekly-story.js?v=orbita"></script>
-  <script defer src="project-story.js?v=orbita"></script>
+  <script defer src="project-story.js?v=reticula"></script>
   <script defer src="script.js?v=orbita"></script>
 </head>
 <body>
@@ -86,7 +86,15 @@
           </div>
           <div class="narrative-spacers" aria-hidden="true"><div></div><div></div><div></div></div>
         </div>
-        <section class="project-chapter narrative-spread values-chapter"><h2>Valores</h2><div class="value-wheels" id="value-wheels"></div></section>
+        <section class="project-chapter narrative-spread" aria-labelledby="narrative-values">
+          <h2 id="narrative-values">Valores</h2>
+          <div class="narrative-values">
+            <ul><li>Expresar</li><li>Interpretar</li><li><strong>Comunicar</strong></li><li>Transmitir</li><li>Dialogar</li></ul>
+            <ul><li>Dualidad</li><li>Jerarquía</li><li><strong>Contraste</strong></li><li>Oposición</li><li>Diferencia</li></ul>
+            <ul><li>Secuencia</li><li>Regularidad</li><li><strong>Patrones</strong></li><li>Repetición</li><li>Ritmo</li></ul>
+            <ul><li>Vínculo</li><li>Interacción</li><li><strong>Conexión</strong></li><li>Proximidad</li><li>Red</li></ul>
+          </div>
+        </section>
         <section class="project-chapter narrative-spread tone-chapter"><h2>Tono</h2><div class="tone-list" id="tone-list"></div></section>
         <section class="project-chapter questions-chapter"><h2>Preguntas abiertas para la conceptualización</h2>
           <ol class="open-questions">
@@ -134,6 +142,24 @@
           <li class="type-texto"><span>Mona Sans</span> <span>·</span> <span>Texto (20 px)</span></li>
           <li class="type-etiquetas"><span>Mona Sans</span> <span>·</span> <span>Etiquetas (14 px)</span></li>
         </ul>
+      </section>
+      <section class="project-chapter" aria-labelledby="concept-layout">
+        <h2 id="concept-layout">Retícula y espaciado</h2>
+        <figure class="layout-figure">
+          <div class="layout-diagram" aria-hidden="true">
+            <span>Menú principal</span>
+            <div class="layout-hero"><span>Título y pregunta</span><span>Reloj</span></div>
+          </div>
+          <figcaption>Portada en escritorio · dos columnas en proporción 45/55. A 1000 px o menos, el texto y el reloj se apilan.</figcaption>
+        </figure>
+        <dl class="layout-specs">
+          <div><dt>Contenedor</dt><dd>El contenido se centra con un ancho máximo de 2000 px. Los márgenes laterales crecen del mínimo de 20 px al máximo de 100 px por lado. En portada, la separación entre las columnas va de 20 a 100 px según el ancho de pantalla.</dd></div>
+          <div><dt>Divisiones de pantalla</dt><dd>La portada divide el espacio entre texto y gráfico. En Proyecto, el menú principal y el selector de ámbitos quedan arriba, y el título compacto indica la visualización activa. Narrativa centra las preguntas en el espacio visible bajo el submenú.</dd></div>
+          <div><dt>Columnas por sección</dt><dd>Valores usa cuatro columnas y los bocetos, dos. A 640 px o menos pasan a dos y una, respectivamente. La nube de palabras usa ocho columnas en escritorio y cinco a 760 px o menos, con un espacio central para los resultados.</dd></div>
+          <div><dt>Escalas de datos</dt><dd>La comparación de mensajes organiza los cinco ámbitos en cinco columnas, con desplazamiento horizontal cuando hace falta. Los ejes horarios usan 24 divisiones, una por cada hora del día.</dd></div>
+          <div><dt>Interlineado</dt><dd>Título principal · 0,90 (115,2 px a 128 px). Títulos · 1,04. Subtítulos · 1,30. Texto y etiquetas · 1,50 como base. Los textos largos de Memoria usan 1,65.</dd></div>
+          <div><dt>Interletrado</dt><dd>Título principal · −5 %. Títulos · −6 %. Subtítulos · −5 %. Texto y etiquetas · −2 %.</dd></div>
+        </dl>
       </section>
     </section>
     <section id="project-prototipado" class="project-pane" hidden>

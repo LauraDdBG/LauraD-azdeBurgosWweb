@@ -11,12 +11,6 @@ const referenceDescriptions = [
   "Me interesa cómo la narrativa y los gráficos parten del propio tema, la risa en internet. Convertir expresiones escritas en una visualización clara e interactiva me inspiró a usar las letras en el gráfico que compara textos y preguntas.",
   "Es mi principal referente visual. La composición de sus páginas, el protagonismo de la tipografía, el contraste de color y el uso del movimiento me orientaron al definir la jerarquía visual y las interacciones de mi web."
 ];
-const projectValues = [
-  ['Expresar', 'Interpretar', 'Comunicar', 'Transmitir', 'Dialogar'],
-  ['Dualidad', 'Jerarquía', 'Contraste', 'Oposición', 'Diferencia'],
-  ['Secuencia', 'Regularidad', 'Patrones', 'Repetición', 'Ritmo'],
-  ['Vínculo', 'Interacción', 'Conexión', 'Proximidad', 'Red'],
-];
 const projectTone = [
   ['Formal', 'Informal', 7],
   ['Minimalista', 'Expresivo', 7],
@@ -35,14 +29,7 @@ function showProjectPane(section) {
     else link.removeAttribute('aria-current');
   }
   if (section === 'datos' && !get('research-charts').hasChildNodes()) initResearchCharts();
-  if (section === 'narrativa') {
-    for (const wheel of document.querySelectorAll('.value-wheel')) {
-      if (!wheel.dataset.ready) {
-        wheel.scrollTop = Number(wheel.dataset.start) * wheel.firstElementChild.offsetHeight;
-        wheel.dataset.ready = 'true';
-      }
-    }
-  }
+
 }
 
 function updateProjectNarrative() {
@@ -121,57 +108,6 @@ function initProject() {
   dialog.addEventListener('click', event => {
     if (event.target === dialog) dialog.close();
   });
-
-  for (const values of projectValues) {
-    const wheel = element('div', null, 'value-wheel');
-    wheel.setAttribute('role', 'group');
-    wheel.tabIndex = 0;
-    const size = values.length;
-    const middle = size * 2;
-    const normalized = index => (index % size + size) % size;
-    const options = Array.from({length: size * 5}, (_, index) => {
-      const option = element('div', values[normalized(index)], 'value-option');
-      option.setAttribute('aria-hidden', 'true');
-      wheel.append(option);
-      return option;
-    });
-    let selected = middle + 2;
-    wheel.dataset.start = selected;
-    function mark(index) {
-      selected = index;
-      wheel.setAttribute('aria-label', 'Valores de ' + values[2] + ' · ' + values[normalized(index)]);
-      options.forEach((option, pos) => {
-        option.classList.toggle('selected', index === pos);
-        option.style.setProperty('--wheel-distance', Math.min(2, Math.abs(index - pos)));
-      });
-    }
-    function select(index) {
-      const step = options[0].offsetHeight;
-      mark(index);
-      wheel.scrollTo({top: index * step, behavior: reduceMotion.matches ? 'instant' : 'smooth'});
-    }
-    options.forEach((option, index) => option.addEventListener('click', () => select(index)));
-    wheel.addEventListener('keydown', event => {
-      if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) return;
-      event.preventDefault();
-      select(event.key === 'Home' ? middle : event.key === 'End' ? middle + size - 1
-        : selected + (event.key === 'ArrowDown' ? 1 : -1));
-    });
-    wheel.addEventListener('scroll', () => {
-      const step = options[0].offsetHeight;
-      if (!step) return;
-      const index = Math.round(wheel.scrollTop / step);
-      if (index < size || index >= size * 4) {
-        const next = middle + normalized(index);
-        wheel.scrollTop += (next - index) * step;
-        mark(next);
-      } else {
-        mark(index);
-      }
-    }, {passive: true});
-    mark(selected);
-    get('value-wheels').append(wheel);
-  }
 
   for (const [left, right, target] of projectTone) {
     const label = element('label', null, 'tone-row');
